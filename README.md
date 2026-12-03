@@ -21,6 +21,40 @@ batch CSV/Excel/JSONL across the `NovaMart-US` / `NovaMart-EU` demo markets.
 - Install: unzip into `.opencode/skills/` (project) or `~/.config/opencode/skills/` (global), keeping `SKILL.md` at the folder root.
 - Boundary: listing text/attributes only. It does **not** perform image, trademark, patent, copyright, or TRO searches, and the built-in `NovaMart` policy pack is fictional demo data, not legal advice.
 
+### Install the zip
+
+```bash
+# macOS / Linux (global OpenCode skills)
+unzip novacomply-listing-compliance-0.1.0.zip \
+  -d ~/.config/opencode/skills/novacomply-listing-compliance
+```
+
+```powershell
+# Windows PowerShell
+Expand-Archive .\novacomply-listing-compliance-0.1.0.zip `
+  -DestinationPath "$env:USERPROFILE\.config\opencode\skills\novacomply-listing-compliance"
+```
+
+After installing, the folder must look like:
+
+```text
+~/.config/opencode/skills/novacomply-listing-compliance/
+├── SKILL.md
+├── references/
+└── scripts/
+```
+
+Then ask the agent to use `novacomply-listing-compliance`, or run the scripts directly:
+
+```bash
+python scripts/review_listing.py --input listing.json
+python scripts/batch_review.py catalog.xlsx --market NovaMart-US
+python scripts/search_policy.py "lifetime warranty"
+```
+
+The scripts call the hosted demo endpoint by default. For a local engine, set
+`NOVACOMPLY_API_BASE=http://127.0.0.1:8000`.
+
 ## Layout
 
 ```text
