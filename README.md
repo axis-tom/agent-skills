@@ -1,4 +1,4 @@
-# Agent Skills
+﻿# Agent Skills
 
 Reusable agent skills, packaged as `SKILL.md` + `references/` + `scripts/`.
 Every skill is validated and zipped by `scripts/package_skill.py`; pushes to
@@ -31,7 +31,7 @@ only `US` has text detection; `EM`/`EU` is reported as uncovered.
 
 - Source: [`skills/text-trademark-detection`](skills/text-trademark-detection)
 - Cloudflare latest: <https://novacomply.mira-wlyl5698.workers.dev/skills/text-trademark-detection-latest.zip>
-- GitHub release: <https://github.com/axis-tom/agent-skills/releases/tag/text-trademark-detection-v1.0.0>
+- GitHub release: <https://github.com/axis-tom/agent-skills/releases/tag/text-trademark-detection-v1.0.1>
 - Install: unzip into `.opencode/skills/` (project) or `~/.config/opencode/skills/` (global), keeping `SKILL.md` at the folder root.
 - Runtime: the zip contains a thin wrapper that calls the `novacomply` package. Run it from the repo root, or install the package first (`pip install -e .`).
 - Boundary: text marks only, US only; not a legal opinion; no result ≠ safe to use.
@@ -46,7 +46,7 @@ findings, policy citations and trademark evidence.
 
 - Source: [`skills/listing-compliance`](skills/listing-compliance)
 - Cloudflare latest: <https://novacomply.mira-wlyl5698.workers.dev/skills/listing-compliance-latest.zip>
-- GitHub release: <https://github.com/axis-tom/agent-skills/releases/tag/listing-compliance-v1.0.0>
+- GitHub release: <https://github.com/axis-tom/agent-skills/releases/tag/listing-compliance-v1.0.1>
 - Install: unzip into `.opencode/skills/` (project) or `~/.config/opencode/skills/` (global), keeping `SKILL.md` at the folder root.
 - Runtime: the zip contains scripts that import the `novacomply` package. Run from the repo root or install the package first.
 - Boundary: listing text + structured fields only; no image, patent, copyright or TRO review; platform policies are paraphrased and linked; results are advisory.
@@ -55,16 +55,16 @@ findings, policy citations and trademark evidence.
 
 ```bash
 # macOS / Linux (global OpenCode skills)
-unzip listing-compliance-1.0.0.zip \
+unzip listing-compliance-1.0.1.zip \
   -d ~/.config/opencode/skills/listing-compliance
 
-unzip text-trademark-detection-1.0.0.zip \
+unzip text-trademark-detection-1.0.1.zip \
   -d ~/.config/opencode/skills/text-trademark-detection
 ```
 
 ```powershell
 # Windows PowerShell
-Expand-Archive .\listing-compliance-1.0.0.zip `
+Expand-Archive .\listing-compliance-1.0.1.zip `
   -DestinationPath "$env:USERPROFILE\.config\opencode\skills\listing-compliance"
 ```
 
@@ -107,3 +107,4 @@ python scripts/release_skill.py --all
 
 Tag format: `<skill-name>-v<version>`. Versions come from the `version` field in
 `SKILL.md`; unversioned skills are packaged as `0.0.0`.
+
