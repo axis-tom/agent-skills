@@ -1,0 +1,11 @@
+{
+  "_note": "Synthetic contract fixture, not real policy data.",
+  "errcode": 200,
+  "errmsg": "ok",
+  "type": "stdoutWorkbenches",
+  "stdout": "# 【示例】美国站 FBA 费用更新\n\n这是合成正文，仅用于演示详情输出，不是真实政策。\n\n- 生效日期：示例日期\n- 适用站点：示例站点\n",
+  "title": "【示例】美国站 FBA 费用更新",
+  "summaryZh": "这是合成摘要，仅用于演示输出结构，不是真实政策。",
+  "costTime": 80,
+  "costToken": 15
+}

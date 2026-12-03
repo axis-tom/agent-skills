@@ -1,0 +1,26 @@
+{
+  "_note": "Synthetic contract fixture, not real policy data.",
+  "errcode": 200,
+  "errmsg": "ok",
+  "code": "200",
+  "total": 2,
+  "type": "tableListWorkbenches",
+  "data": [
+    {
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "【示例】美国站 FBA 费用更新",
+      "summaryZh": "这是合成摘要，仅用于演示输出结构，不是真实政策。",
+      "originalUrl": "https://example.test/news/sample-fba-fee",
+      "publishedAt": "2026-11-20 09:30:00"
+    },
+    {
+      "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "title": "【示例】欧洲站合规提醒",
+      "summaryZh": "这是合成摘要，仅用于演示输出结构，不是真实政策。",
+      "originalUrl": "https://example.test/news/sample-eu-compliance",
+      "publishedAt": "2026-11-18 14:00:00"
+    }
+  ],
+  "costTime": 120,
+  "costToken": 15
+}
