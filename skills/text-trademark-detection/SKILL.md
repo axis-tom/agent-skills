@@ -1,6 +1,6 @@
 ---
 name: text-trademark-detection
-version: 1.0.0
+version: 1.0.1
 description: Screen e-commerce listing text (title, bullets, description, backend keywords) against real registered trademark records. Use when the user asks for 商标检测, 商标风险, 品牌侵权筛查, 文字商标查询, listing 合规, trademark check, brand infringement, or "is this product name safe". Returns matched marks with registration numbers, holders, status, Nice classes, match evidence and a triage risk. It is a screening tool, not a legal opinion, and it never invents a clearance result.
 ---
 
@@ -63,6 +63,14 @@ curl -X POST http://127.0.0.1:8000/v1/trademarks/detect \
   -H "Content-Type: application/json" \
   -d '{"productTitle":"Apple AirPods Pro","regions":["US"],"live":false}'
 ```
+
+## Runtime prerequisite
+
+The skill is a thin adapter over the `novacomply` package and its data files.
+Run it from the repository root, or install the package
+(`pip install -e /path/to/novacomply`) and set
+`NOVACOMPLY_ROOT=/path/to/novacomply`. The zip does not bundle the register
+snapshot; without the repo/package it cannot detect anything.
 
 ## Workflow
 

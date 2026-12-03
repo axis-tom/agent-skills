@@ -13,11 +13,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "src"))
+ROOT = Path(os.environ.get("NOVACOMPLY_ROOT", Path(__file__).resolve().parents[3]))
+if (ROOT / "src").is_dir():
+    sys.path.insert(0, str(ROOT / "src"))
 
 from novacomply.audit.memory import InMemoryAuditRepository  # noqa: E402
 from novacomply.domain.models import Listing, ReviewRequest  # noqa: E402

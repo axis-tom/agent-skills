@@ -1,6 +1,6 @@
 ---
 name: listing-compliance
-version: 1.0.0
+version: 1.0.1
 description: Review an e-commerce listing (title, bullets, description, attributes) against real US and EU product-content rules. Use when the user asks for 上架前合规审查, listing 合规检测, 宣称审核, claims review, CE/GPSR/FTC/FDA compliance, 批量合规, or a pass/block/manual_review decision. Combines deterministic field rules, real regulation citations, and real trademark screening. It is an advisory pre-check, not a legal opinion.
 ---
 
@@ -67,6 +67,13 @@ curl -X POST http://127.0.0.1:8000/v1/reviews \
 # batch CSV/XLSX
 python scripts/batch_review.py --input catalog.csv --output out.jsonl --market US-Amazon --no-llm
 ```
+
+## Runtime prerequisite
+
+The skill calls the `novacomply` package and its `data/markets` +
+`data/trademarks` files. Run it from the repository root, or install the package
+(`pip install -e /path/to/novacomply`) and set
+`NOVACOMPLY_ROOT=/path/to/novacomply`. The zip is not a standalone engine.
 
 ## Workflow
 
