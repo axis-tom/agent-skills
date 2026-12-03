@@ -1,0 +1,40 @@
+name: Release skills
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "skills/**"
+      - "scripts/package_skill.py"
+      - ".github/workflows/release-skill.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build skill zips
+        run: python scripts/package_skill.py --all
+      - name: Publish GitHub releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for skill_dir in skills/*/; do
+            [ -f "$skill_dir/SKILL.md" ] || continue
+            name=$(basename "$skill_dir")
+            version=$(python -c "import re,sys;t=open(sys.argv[1],encoding='utf-8').read();m=re.match(r'^---\\s*\\n(.*?)\\n---',t,re.S);f=dict(l.split(':',1) for l in m.group(1).splitlines() if ':' in l);print((f.get('version') or '0.0.0').strip())" "$skill_dir/SKILL.md")
+            tag="${name}-v${version}"
+            zip="dist/${name}-${version}.zip"
+            gh release view "$tag" >/dev/null 2>&1 || \
+              gh release create "$tag" --title "$tag" --notes "Automated release for ${name} ${version}"
+            gh release upload "$tag" "$zip" --clobber
+          done
