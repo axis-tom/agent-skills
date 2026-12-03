@@ -6,7 +6,7 @@ skill marketplaces (SKILL.md + references/ + scripts/).
 
     python scripts/package_skill.py
     python scripts/package_skill.py --all
-    python scripts/package_skill.py --skill novacomply-listing-compliance
+    python scripts/package_skill.py --skill listing-compliance
     python scripts/package_skill.py --all --output-dir dist
 """
 
@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS_DIR = ROOT / "skills"
-DEFAULT_SKILL = "novacomply-listing-compliance"
+DEFAULT_SKILL = "listing-compliance"
 SKILL_DIR = SKILLS_DIR / DEFAULT_SKILL
 REQUIRED = ["SKILL.md"]
 EXCLUDED_DIRS = {
@@ -109,6 +109,8 @@ def build(output: Path | None = None, skill_dir: Path = SKILL_DIR) -> Path:
 
 
 def _selected(args: argparse.Namespace) -> list[Path]:
+    if args.skill_dir:
+        return [Path(value) for value in args.skill_dir]
     if args.all:
         skills = discover_skills()
         if not skills:
@@ -127,6 +129,12 @@ def main(argv: list[str] | None = None) -> int:
         action="append",
         default=[],
         help="Skill directory name; repeatable",
+    )
+    parser.add_argument(
+        "--skill-dir",
+        action="append",
+        default=[],
+        help="Skill directory path; repeatable (works outside skills/)",
     )
     parser.add_argument("--output-dir", type=Path, help="Directory for the zips")
     parser.add_argument("--output", type=Path, help="Exact output path (single skill only)")

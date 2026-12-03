@@ -6,54 +6,71 @@ Every skill is validated and zipped by `scripts/package_skill.py`; pushes to
 
 ## Skills
 
-### novacomply-listing-compliance
+### text-trademark-detection
 
-Listing content-compliance review: deterministic hard rules, BM25 policy
-retrieval, constrained LLM findings, triple evidence verification, and a fixed
-decision matrix. Returns `pass` / `block` / `manual_review` plus field-level
-findings, policy quotes, and fix suggestions. Supports single listings and
-batch CSV/Excel/JSONL across the `NovaMart-US` / `NovaMart-EU` demo markets.
+Real-register text trademark screening for e-commerce listings. Extracts
+candidate phrases, matches them against a curated USPTO snapshot (plus optional
+live USPTO lookups), and returns the matched mark, registration number, holder,
+status, Nice classes, match tier and a 0–5 triage score. Honest coverage:
+only `US` has text detection; `EM`/`EU` is reported as uncovered.
 
-- Source: [`skills/novacomply-listing-compliance`](skills/novacomply-listing-compliance)
-- Cloudflare latest: <https://novacomply.mira-wlyl5698.workers.dev/skills/novacomply-listing-compliance-latest.zip>
-- GitHub release: <https://github.com/axis-tom/agent-skills/releases/tag/novacomply-listing-compliance-v0.1.0>
-- Skill index: <https://novacomply.mira-wlyl5698.workers.dev/skills/index.json>
+- Source: [`skills/text-trademark-detection`](skills/text-trademark-detection)
+- Cloudflare latest: <https://novacomply.mira-wlyl5698.workers.dev/skills/text-trademark-detection-latest.zip>
 - Install: unzip into `.opencode/skills/` (project) or `~/.config/opencode/skills/` (global), keeping `SKILL.md` at the folder root.
-- Boundary: listing text/attributes only. It does **not** perform image, trademark, patent, copyright, or TRO searches, and the built-in `NovaMart` policy pack is fictional demo data, not legal advice.
+- Runtime: the zip contains a thin wrapper that calls the `novacomply` package. Run it from the repo root, or install the package first (`pip install -e .`).
+- Boundary: text marks only, US only; not a legal opinion; no result ≠ safe to use.
 
-### Install the zip
+### listing-compliance
+
+Listing compliance review against real US and EU rules: FTC Act §5, FTC Green
+Guides, Made in USA, FDA device claims, FCC Part 15, California Prop 65, USPTO
+trademarks, plus GPSR, RED, RoHS, WEEE, energy labelling, CE marking and EU
+green claims. Returns `pass` / `block` / `manual_review` with field-level
+findings, policy citations and trademark evidence.
+
+- Source: [`skills/listing-compliance`](skills/listing-compliance)
+- Cloudflare latest: <https://novacomply.mira-wlyl5698.workers.dev/skills/listing-compliance-latest.zip>
+- Install: unzip into `.opencode/skills/` (project) or `~/.config/opencode/skills/` (global), keeping `SKILL.md` at the folder root.
+- Runtime: the zip contains scripts that import the `novacomply` package. Run from the repo root or install the package first.
+- Boundary: listing text + structured fields only; no image, patent, copyright or TRO review; platform policies are paraphrased and linked; results are advisory.
+
+## Install the zip
 
 ```bash
 # macOS / Linux (global OpenCode skills)
-unzip novacomply-listing-compliance-0.1.0.zip \
-  -d ~/.config/opencode/skills/novacomply-listing-compliance
+unzip listing-compliance-1.0.0.zip \
+  -d ~/.config/opencode/skills/listing-compliance
+
+unzip text-trademark-detection-1.0.0.zip \
+  -d ~/.config/opencode/skills/text-trademark-detection
 ```
 
 ```powershell
 # Windows PowerShell
-Expand-Archive .\novacomply-listing-compliance-0.1.0.zip `
-  -DestinationPath "$env:USERPROFILE\.config\opencode\skills\novacomply-listing-compliance"
+Expand-Archive .\listing-compliance-1.0.0.zip `
+  -DestinationPath "$env:USERPROFILE\.config\opencode\skills\listing-compliance"
 ```
 
 After installing, the folder must look like:
 
 ```text
-~/.config/opencode/skills/novacomply-listing-compliance/
+~/.config/opencode/skills/listing-compliance/
 ├── SKILL.md
 ├── references/
+├── examples/
 └── scripts/
 ```
 
-Then ask the agent to use `novacomply-listing-compliance`, or run the scripts directly:
+Then ask the agent to use `listing-compliance` or `text-trademark-detection`, or
+run the scripts directly from the repo:
 
 ```bash
-python scripts/review_listing.py --input listing.json
-python scripts/batch_review.py catalog.xlsx --market NovaMart-US
-python scripts/search_policy.py "lifetime warranty"
-```
+python skills/listing-compliance/scripts/review.py \
+  --market US-Amazon --file skills/listing-compliance/examples/trademark_high.json --pretty
 
-The scripts call the hosted demo endpoint by default. For a local engine, set
-`NOVACOMPLY_API_BASE=http://127.0.0.1:8000`.
+python skills/text-trademark-detection/scripts/detect.py \
+  detect --title "Apple AirPods Pro 2" --regions US --no-live --pretty
+```
 
 ## Layout
 
@@ -68,6 +85,7 @@ skills/<name>/
 
 ```bash
 python scripts/package_skill.py --all
+python scripts/release_skill.py --all
 ```
 
 Tag format: `<skill-name>-v<version>`. Versions come from the `version` field in

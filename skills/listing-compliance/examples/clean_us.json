@@ -1,0 +1,23 @@
+{
+  "sku": "NOVA-EAR-001",
+  "title": "NovaSound Pro Wireless Bluetooth Earbuds with Active Noise Cancelling",
+  "bullets": [
+    "Bluetooth 5.3 with stable dual-device connection",
+    "Active noise cancelling and transparency mode",
+    "Up to 30 hours total listening time with the charging case"
+  ],
+  "description": "NovaSound Pro is a wireless Bluetooth earbud for commuting and office use, with active noise cancelling, transparency mode and a compact charging case that extends total listening time.",
+  "brand": "NovaSound",
+  "model": "NS-PRO-01",
+  "category": "consumer_electronics",
+  "condition": "new",
+  "connectivity": "wireless",
+  "noise_cancelling": true,
+  "battery_life_hours": 30,
+  "charging_time_hours": 1.5,
+  "price": 79.99,
+  "currency": "USD",
+  "image_urls": ["https://cdn.example.com/ns-pro-01.jpg"],
+  "backend_search_terms": "bluetooth earbuds noise cancelling",
+  "attributes": {"color": "black"}
+}
