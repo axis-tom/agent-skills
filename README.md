@@ -6,6 +6,19 @@ Every skill is validated and zipped by `scripts/package_skill.py`; pushes to
 
 ## Skills
 
+### us-patent-screening
+
+US patent candidate screening for a product listing: BM25 retrieval over a
+212-record snapshot of US utility/design patents, returning patent numbers,
+titles, assignees, grant dates, matched terms, design figures and Google Patents
+links. Candidate screening only — never an infringement or FTO conclusion.
+
+- Source: [`skills/us-patent-screening`](skills/us-patent-screening)
+- Cloudflare latest: <https://novacomply.mira-wlyl5698.workers.dev/skills/us-patent-screening-latest.zip>
+- GitHub release: <https://github.com/axis-tom/agent-skills/releases/tag/us-patent-screening-v0.1.0>
+- Runtime: self-contained Python standard library; the release workflow fetches the 219 KB snapshot from Cloudflare before packaging. Local clones should download `skills/data/patents_us.json` into `skills/us-patent-screening/data/`.
+- Boundary: US only, 212-record keyword snapshot; no global patents, claim construction, image similarity or infringement opinion. No match never means safe.
+
 ### text-trademark-detection
 
 Real-register text trademark screening for e-commerce listings. Extracts
