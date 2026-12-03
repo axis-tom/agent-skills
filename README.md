@@ -15,7 +15,9 @@ findings, policy quotes, and fix suggestions. Supports single listings and
 batch CSV/Excel/JSONL across the `NovaMart-US` / `NovaMart-EU` demo markets.
 
 - Source: [`skills/novacomply-listing-compliance`](skills/novacomply-listing-compliance)
-- Latest build: <https://novacomply.mira-wlyl5698.workers.dev/skills/novacomply-listing-compliance-latest.zip>
+- Cloudflare latest: <https://novacomply.mira-wlyl5698.workers.dev/skills/novacomply-listing-compliance-latest.zip>
+- GitHub release: <https://github.com/axis-tom/agent-skills/releases/tag/novacomply-listing-compliance-v0.1.0>
+- Skill index: <https://novacomply.mira-wlyl5698.workers.dev/skills/index.json>
 - Install: unzip into `.opencode/skills/` (project) or `~/.config/opencode/skills/` (global), keeping `SKILL.md` at the folder root.
 - Boundary: listing text/attributes only. It does **not** perform image, trademark, patent, copyright, or TRO searches, and the built-in `NovaMart` policy pack is fictional demo data, not legal advice.
 
