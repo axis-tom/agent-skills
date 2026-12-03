@@ -13,7 +13,7 @@ Content-Type: `application/json`.
 | `productTitle` | string | one of title/text | `""` | Max 5,000 chars. |
 | `productText` | string | one of title/text | `""` | Max 50,000 chars. Put bullets, description and backend keywords here. |
 | `regions` | string[] | no | `["US"]` | Two-letter codes. `EU` is normalized to `EM`. Max 20 unique. |
-| `mode` | `"smart"` \| `"fast"` | no | `smart` | `smart` may use the live layer; `fast` uses the local snapshot only. |
+| `mode` | `"smart"` \| `"fast"` | no | `smart` | `smart` enables live lookup + context calibration (no LLM re-rank); `fast` uses the local snapshot only. |
 | `riskMode` | `"balanced"` \| `"strict"` \| `"full"` | no | `balanced` | Filters `riskCandidates`. |
 | `limit` | int | no | 100 | 1–500. Number-level rows in `data`. |
 | `nameLimit` | int | no | 100 | 1–200. Name-level candidates. |

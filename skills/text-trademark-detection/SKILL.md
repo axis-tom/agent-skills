@@ -1,6 +1,6 @@
 ---
 name: text-trademark-detection
-version: 1.0.1
+version: 1.0.2
 description: Screen e-commerce listing text (title, bullets, description, backend keywords) against real registered trademark records. Use when the user asks for 商标检测, 商标风险, 品牌侵权筛查, 文字商标查询, listing 合规, trademark check, brand infringement, or "is this product name safe". Returns matched marks with registration numbers, holders, status, Nice classes, match evidence and a triage risk. It is a screening tool, not a legal opinion, and it never invents a clearance result.
 ---
 
@@ -112,6 +112,13 @@ Risk mode:
   `matchedEvidence`.
 - `strict`: keep only high candidates in `riskCandidates`.
 - `full`: keep everything.
+
+Detection mode:
+
+- `smart` (default): local snapshot + live lookup when enabled + context
+  calibration. It does **not** run an LLM re-rank; the score stays deterministic.
+- `fast`: local snapshot only; forces `riskMode=full` in the response, matching
+  the provider convention.
 
 ## Hard guardrails
 

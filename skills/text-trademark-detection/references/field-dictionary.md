@@ -67,7 +67,7 @@
 | `numberCount` | int | Number of grouped numbers. |
 | `niceClass` | object[] | Aggregated Nice classes. |
 | `isFamous` | bool \| null | In the curated famous-brand calibration set. |
-| `isAmazonBrand` | bool \| null | Reserved; currently `null`. |
+| `isAmazonBrand` | bool \| null | Mark or owner is Amazon-owned (parity field). |
 | `isCompatibility` | bool \| null | All matches are compatibility phrases. |
 | `isCommonSense` | bool \| null | Generic/ambiguous word. |
 | `isActiveHolder` | null | Reserved. |
