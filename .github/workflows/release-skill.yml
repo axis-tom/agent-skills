@@ -20,6 +20,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Fetch external skill data
+        run: |
+          mkdir -p skills/us-patent-screening/data
+          curl -fsSL "https://novacomply.mira-wlyl5698.workers.dev/skills/data/patents_us.json" \
+            -o skills/us-patent-screening/data/patents_us.json
       - name: Build skill zips
         run: python scripts/package_skill.py --all
       - name: Publish GitHub releases
