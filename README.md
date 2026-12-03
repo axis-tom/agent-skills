@@ -6,6 +6,21 @@ Every skill is validated and zipped by `scripts/package_skill.py`; pushes to
 
 ## Skills
 
+### novacomply-listing-compliance
+
+Self-contained listing content-compliance review for the `NovaMart-US` / `NovaMart-EU`
+demo markets. Deterministic hard rules, BM25 policy retrieval, constrained LLM
+findings, triple evidence verification, and a fixed decision matrix. Returns
+`pass` / `block` / `manual_review` with field-level findings, policy quotes, and
+fix suggestions.
+
+- Source: [`skills/novacomply-listing-compliance`](skills/novacomply-listing-compliance)
+- Cloudflare latest: <https://novacomply.mira-wlyl5698.workers.dev/skills/novacomply-listing-compliance-latest.zip>
+- GitHub release: <https://github.com/axis-tom/agent-skills/releases/tag/novacomply-listing-compliance-v0.1.0>
+- Install: unzip into `.opencode/skills/` (project) or `~/.config/opencode/skills/` (global), keeping `SKILL.md` at the folder root.
+- Runtime: self-contained; calls the hosted demo endpoint by default. Set `NOVACOMPLY_API_BASE` to use a local engine.
+- Boundary: listing text/attributes only; no image, trademark, patent, copyright or TRO review. The `NovaMart` policy pack is fictional demo data, not legal advice.
+
 ### text-trademark-detection
 
 Real-register text trademark screening for e-commerce listings. Extracts
