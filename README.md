@@ -34,6 +34,22 @@ only `US` has text detection; `EM`/`EU` is reported as uncovered.
 - Runtime: the zip contains a thin wrapper that calls the `novacomply` package. Run it from the repo root, or install the package first (`pip install -e .`).
 - Boundary: text marks only, US only; not a legal opinion; no result ≠ safe to use.
 
+### image-trademark-detection
+
+Image trademark and copyright signal screening for e-commerce listings. Runs
+offline OCR text trademark matching against the USPTO snapshot, stock-watermark
+and rights-metadata checks, a 12-logo public-domain reference pack, perceptual
+hash near-duplicate matching, and optional vision-model / reverse-image
+providers. Missing critical layers degrade to `manual_review`; a logo match is
+not an infringement finding.
+
+- Source: [`skills/image-trademark-detection`](skills/image-trademark-detection)
+- Cloudflare latest: <https://novacomply.mira-wlyl5698.workers.dev/skills/image-trademark-detection-latest.zip>
+- GitHub release: <https://github.com/axis-tom/agent-skills/releases/tag/image-trademark-detection-v0.1.0>
+- Install: unzip into `.opencode/skills/` (project) or `~/.config/opencode/skills/` (global), keeping `SKILL.md` at the folder root.
+- Runtime: the zip contains a thin wrapper that calls the `novacomply` package and its data files. Install the package and OCR extras (`pip install -e ".[image]"`), or run from the repo root.
+- Boundary: visible evidence only; US text marks only; not a legal opinion; no result does not mean licensed.
+
 ### listing-compliance
 
 Listing compliance review against real US and EU rules: FTC Act §5, FTC Green
@@ -58,6 +74,9 @@ unzip listing-compliance-1.0.1.zip \
 
 unzip text-trademark-detection-1.0.2.zip \
   -d ~/.config/opencode/skills/text-trademark-detection
+
+unzip image-trademark-detection-0.1.0.zip \
+  -d ~/.config/opencode/skills/image-trademark-detection
 ```
 
 ```powershell
