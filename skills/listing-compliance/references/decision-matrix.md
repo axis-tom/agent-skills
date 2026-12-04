@@ -67,6 +67,19 @@ sourced" but isn't must not pass.
 | `llm_tool_budget_exhausted` | reserved for agentic tool budgets | `manual_review` |
 | `trademark_unavailable` | live register lookup failed | `manual_review` |
 
+## Coverage ledger
+
+`element_review` is **not** a second decision. It reports, per checklist item,
+whether content was provided, which lanes ran, and whether the item is automated,
+partial, manual or out of scope. A `partial` or `manual_required` item does not
+change the status by itself; the fixed matrix above still decides
+`pass` / `block` / `manual_review`.
+
+A `finding_count` on a container item (title, A+) counts findings on that field.
+A `finding_count` on a dimension item (medical, absolute, contact) only counts
+findings from that dimension's lanes/rules; it does not borrow a trademark
+finding just because both sit on the title.
+
 ## Non-negotiable rules
 
 - The LLM schema has no `status` field; `extra="forbid"` rejects it.

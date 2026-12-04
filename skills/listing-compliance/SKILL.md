@@ -1,6 +1,6 @@
 ---
 name: listing-compliance
-version: 1.0.1
+version: 1.0.2
 description: Review an e-commerce listing (title, bullets, description, attributes) against real US and EU product-content rules. Use when the user asks for 上架前合规审查, listing 合规检测, 宣称审核, claims review, CE/GPSR/FTC/FDA compliance, 批量合规, or a pass/block/manual_review decision. Combines deterministic field rules, real regulation citations, and real trademark screening. It is an advisory pre-check, not a legal opinion.
 ---
 
@@ -21,6 +21,31 @@ of three statuses:
 The final status is decided by a fixed matrix, not by the model. The model may
 only propose semantic findings with a policy citation; the program verifies the
 citation verbatim and the matrix decides.
+
+## Content coverage ledger (G0–G4)
+
+Every review returns `element_review`: 89 checklist items from
+`docs/amazon_listing_full_checklist.csv`, grouped G0–G4. Each item says whether
+the listing provided it, which lanes ran, how many findings landed on it, and
+whether the item is automated, partial, manual, or out of scope.
+
+- Text containers: `title`, `bullets`, `description`, `backend_search_terms`,
+  `brand`, `sections.a_plus_text`, `sections.brand_story`,
+  `sections.compare_table`, `sections.whats_in_box`, `sections.instructions`,
+  `sections.safety_warnings`, `sections.warranty_text`,
+  `sections.country_of_origin`, `sections.certifications`,
+  `sections.eco_claims`, `sections.medical_claims`,
+  `sections.compatibility_text`, `sections.competitor_comparison`,
+  `sections.price_comparison`, `sections.video_text`, `sections.qa_text`,
+  `sections.important_info`.
+- Dimensions (absolute, medical, contact, compatibility, competitor) are not
+  fields; they target multiple containers and do not double-count findings.
+- Platform/UGC/offer modules (reviews, Q&A, Similar, ads, price, coupons) are
+  marked `out_of_scope` or `manual_required`; do not report them as reviewed.
+
+`GET /v1/listing-elements` returns the full registry. `element_review` is a
+coverage ledger, not a second score; the final status still comes from the
+decision matrix.
 
 ## Markets
 
