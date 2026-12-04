@@ -1,6 +1,6 @@
 ---
 name: image-trademark-detection
-version: 0.1.0
+version: 0.1.1
 description: Screen e-commerce images for trademark and copyright risk. Use when the user asks for 图片商标检测, 图像侵权筛查, logo 检测, 版权图片检测, 盗图检测, 图片合规, image trademark check, logo detection, copyright image screening, or "is this product image safe to publish". Runs real OCR text trademark matching, stock-watermark and rights-metadata checks, a local logo reference pack, perceptual-hash reference matching, and optional vision / reverse-image providers. Every missing layer degrades to manual review; it never invents a clearance result.
 ---
 
@@ -105,7 +105,8 @@ pip install -e ".[image]"
 
 `.[image]` installs RapidOCR (offline ONNX models) and OpenCV. If you cannot
 install them, the report explicitly marks `ocr` / `logo_visual` as unavailable
-and **will not pass** the image.
+and **will not pass** the image. If `data/images/logos/manifest.json` exists,
+the local logo pack is used by default; `--logo-index` overrides it.
 
 The zip does not bundle the USPTO snapshot or the logo pack. Without the
 repo/package it cannot detect anything.

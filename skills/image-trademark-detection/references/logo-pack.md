@@ -6,8 +6,9 @@ recognized by this layer.
 
 ## Built-in pack
 
-`data/images/logos/manifest.json` contains 12 Wikimedia Commons files marked
-**Public domain** at download time:
+If `data/images/logos/manifest.json` exists, the CLI/API loads it by default;
+`--logo-index` / `NOVACOMPLY_LOGO_INDEX` overrides it. The manifest contains 12
+Wikimedia Commons files marked **Public domain** at download time:
 
 - adidas
 - McDonald's

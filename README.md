@@ -1,4 +1,4 @@
-﻿# Agent Skills
+# Agent Skills
 
 Reusable agent skills, packaged as `SKILL.md` + `references/` + `scripts/`.
 Every skill is validated and zipped by `scripts/package_skill.py`; pushes to
@@ -45,7 +45,7 @@ not an infringement finding.
 
 - Source: [`skills/image-trademark-detection`](skills/image-trademark-detection)
 - Cloudflare latest: <https://novacomply.mira-wlyl5698.workers.dev/skills/image-trademark-detection-latest.zip>
-- GitHub release: <https://github.com/axis-tom/agent-skills/releases/tag/image-trademark-detection-v0.1.0>
+- GitHub release: <https://github.com/axis-tom/agent-skills/releases/tag/image-trademark-detection-v0.1.1>
 - Install: unzip into `.opencode/skills/` (project) or `~/.config/opencode/skills/` (global), keeping `SKILL.md` at the folder root.
 - Runtime: the zip contains a thin wrapper that calls the `novacomply` package and its data files. Install the package and OCR extras (`pip install -e ".[image]"`), or run from the repo root.
 - Boundary: visible evidence only; US text marks only; not a legal opinion; no result does not mean licensed.
