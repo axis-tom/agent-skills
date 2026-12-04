@@ -29,7 +29,50 @@
 - 页面结构变化会导致解析失败；脚本会明确报 `public_parse_failed`，不要静默返回空列表。
 - 文章正文是布局 `div`，不是语义化 `<article>`；脚本保留标题、链接、图片、列表和段落，表格会退化成文本行。
 
-## 2. `linkfox` — LinkFox 亚马逊政策资讯 API
+## 2. `sellercentral` — 各站点官方“计划政策变更”页
+
+| 项 | 值 |
+|---|---|
+| 页面 | `https://{sellercentral-domain}/help/hub/reference/external/GQHQGBTD7XB7EECN` |
+| 接口 | `POST https://{sellercentral-domain}/help/hub/mons-api/GetHelpTopic` |
+| 认证 | 无（公开帮助中心接口） |
+| 费用 | 免费 |
+| 覆盖 | 23 个站点，域名见 [site-codes](site-codes.md) |
+| 返回 | 标题、生效日期（提取）、原文链接、全文、站点、年份 |
+| 发布日期 | 页面没有统一字段，`publishedAt` 为 `null` |
+| 更新追踪 | 本地缓存记录 `firstSeenAt` / `updatedAt` |
+
+请求：
+
+```json
+{
+  "guid": "GQHQGBTD7XB7EECN",
+  "locale": "zh-CN",
+  "statuses": ["Live"],
+  "consistentRead": true
+}
+```
+
+响应关键字段：
+
+| 字段 | 说明 |
+|---|---|
+| `topic.content` | HTML 正文，按年份分 `<h2>` |
+| `topic.version` | 页面版本号，仅参考 |
+| `topic.layer` | 形如 `Published/US`、`Published/GB`，可确认站点 |
+| `topic.title` | 页面标题，通常是“计划政策变更” |
+
+脚本把 `topic.content` 解析成条目：
+
+- `id`：`<site>-<year>-<12位 hash>`；
+- `title`：条目里的 `<strong>` / 非年份 `<h2>`；
+- `effectiveDate`：从正文“自…起/于…生效”等句式提取；
+- `url`：页面 URL + 条目锚点；
+- `markdown`：详情正文。
+
+日期口径、缓存和解析细节见 [sellercentral](sellercentral.md)。
+
+## 3. `linkfox` — LinkFox 亚马逊政策资讯 API
 
 | 项 | 值 |
 |---|---|
@@ -126,9 +169,9 @@
 - `brief` 只调用一次列表，不逐条抓详情；需要摘要时列表已经带 `summaryZh`。
 - 批量详情前先确认条数和成本：N 条详情 ≈ N × 15 积分。
 
-## 3. 统一输出
+## 4. 统一输出
 
-两个 provider 都归一化成：
+三个 provider 都归一化成同一外层结构（`sellercentral` 额外返回 `effectiveDate`、`year`、`firstSeenAt`、`updatedAt`、`isNew`）：
 
 ```json
 {

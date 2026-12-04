@@ -1,0 +1,12 @@
+{
+  "_note": "Synthetic contract fixture, not real policy data.",
+  "availableLocales": [],
+  "topic": {
+    "guid": "GQHQGBTD7XB7EECN",
+    "title": "计划政策变更",
+    "version": 2,
+    "locale": "zh-CN",
+    "status": "Live",
+    "content": "<div class=\"help-content\"><h2>2026 年计划政策变更</h2><div><p>下面列出了示例政策变更。</p><a name=\"sec_fee\"></a><p><strong>示例费用政策更新</strong></p><p>自 2026 年 12 月 3 日起，这是修改后的合成正文，仅用于测试更新检测。</p><a name=\"sec_inventory\"></a><h2>示例库存政策更新</h2><p>该政策于 2026 年 11 月 2 日生效。合成正文。</p><p><strong>示例无日期更新</strong></p><p>这条没有日期，仅用于测试。</p><a name=\"sec_new\"></a><p><strong>示例新增政策</strong></p><p>自 2026 年 12 月 20 日起，这是新增的合成条目。</p></div></div>"
+  }
+}
