@@ -75,7 +75,7 @@ unzip listing-compliance-1.0.1.zip \
 unzip text-trademark-detection-1.0.2.zip \
   -d ~/.config/opencode/skills/text-trademark-detection
 
-unzip image-trademark-detection-0.1.0.zip \
+unzip image-trademark-detection-0.1.1.zip \
   -d ~/.config/opencode/skills/image-trademark-detection
 ```
 
