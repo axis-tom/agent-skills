@@ -5,7 +5,7 @@
 | Field | Type | Meaning |
 |---|---|---|
 | `detectId` | string | `img_<uuid>` |
-| `releaseVersion` | string | `v0.1.0` |
+| `releaseVersion` | string | `v0.1.1` |
 | `mode` | `smart`/`fast` | smart may use vision/reverse; fast is local only |
 | `status` | `pass`/`manual_review` | advisory status |
 | `reviewReason` | string? | why the status was chosen |
