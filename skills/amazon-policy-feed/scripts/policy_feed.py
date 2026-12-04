@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import html as html_lib
 import http.client
 import json
@@ -20,6 +21,7 @@ import os
 import re
 import sys
 import time
+from html.parser import HTMLParser
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -28,7 +30,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 PUBLIC_SUMMARY_URL = "https://gs.amazon.cn/news/summary.html"
 PUBLIC_ARTICLE_BASE = "https://gs.amazon.cn/news/"
@@ -60,6 +62,33 @@ SITE_CODES: dict[str, str] = {
     "AE": "阿联酋",
     "ZA": "南非",
     "IE": "爱尔兰",
+}
+
+SELLER_CENTRAL_GUID = "GQHQGBTD7XB7EECN"
+SELLER_CENTRAL_DOMAINS: dict[str, str] = {
+    "US": "sellercentral.amazon.com",
+    "CA": "sellercentral.amazon.ca",
+    "MX": "sellercentral.amazon.com.mx",
+    "BR": "sellercentral.amazon.com.br",
+    "UK": "sellercentral.amazon.co.uk",
+    "DE": "sellercentral.amazon.de",
+    "FR": "sellercentral.amazon.fr",
+    "IT": "sellercentral.amazon.it",
+    "ES": "sellercentral.amazon.es",
+    "NL": "sellercentral.amazon.nl",
+    "SE": "sellercentral.amazon.se",
+    "PL": "sellercentral.amazon.pl",
+    "BE": "sellercentral.amazon.com.be",
+    "IE": "sellercentral.amazon.ie",
+    "EG": "sellercentral.amazon.eg",
+    "ZA": "sellercentral.amazon.co.za",
+    "TR": "sellercentral.amazon.com.tr",
+    "SG": "sellercentral.amazon.sg",
+    "AE": "sellercentral.amazon.ae",
+    "SA": "sellercentral.amazon.sa",
+    "IN": "sellercentral.amazon.in",
+    "JP": "sellercentral.amazon.co.jp",
+    "AU": "sellercentral.amazon.com.au",
 }
 
 CATEGORY_LABELS = {
@@ -287,6 +316,13 @@ def _date_or_none(value: str) -> date | None:
     try:
         return parse_datetime(value).date()
     except FeedError:
+        return None
+
+
+def _parse_iso_datetime(value: str) -> datetime | None:
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except (TypeError, ValueError):
         return None
 
 
@@ -736,6 +772,815 @@ def public_detail(
 
 
 # ---------------------------------------------------------------------------
+# Seller Central provider: official per-marketplace "Program Policies" page
+# ---------------------------------------------------------------------------
+
+_SC_VOID = {
+    "area",
+    "base",
+    "br",
+    "col",
+    "embed",
+    "hr",
+    "img",
+    "input",
+    "link",
+    "meta",
+    "param",
+    "source",
+    "track",
+    "wbr",
+}
+_SC_BLOCK_TAGS = {"h2", "h3", "h4", "p", "li", "table", "pre", "strong", "b", "ul", "ol"}
+_SC_SKIP_TAGS = {"script", "style", "noscript"}
+_SC_FULL_DATE = r"(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日"
+_SC_MONTH_DAY = r"(\d{1,2})\s*月\s*(\d{1,2})\s*日"
+
+
+class _DomNode:
+    __slots__ = ("tag", "attrs", "children")
+
+    def __init__(self, tag: str, attrs: list[tuple[str, str]] | None = None) -> None:
+        self.tag = tag
+        self.attrs = dict(attrs or [])
+        self.children: list[_DomNode | str] = []
+
+
+class _DomParser(HTMLParser):
+    """Small, forgiving DOM builder; enough for Seller Central help HTML."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.root = _DomNode("#root")
+        self.stack: list[_DomNode] = [self.root]
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str]]) -> None:
+        node = _DomNode(tag, attrs)
+        self.stack[-1].children.append(node)
+        if tag not in _SC_VOID:
+            self.stack.append(node)
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str]]) -> None:
+        self.stack[-1].children.append(_DomNode(tag, attrs))
+
+    def handle_endtag(self, tag: str) -> None:
+        for index in range(len(self.stack) - 1, 0, -1):
+            if self.stack[index].tag == tag:
+                del self.stack[index:]
+                return
+
+    def handle_data(self, data: str) -> None:
+        if data.strip():
+            self.stack[-1].children.append(data)
+
+
+def _sc_text(node: _DomNode | str) -> str:
+    if isinstance(node, str):
+        return node
+    return "".join(_sc_text(child) for child in node.children)
+
+
+def _sc_norm(value: str) -> str:
+    return re.sub(r"\s+", " ", value).strip()
+
+
+def _sc_is_empty_anchor(node: _DomNode) -> bool:
+    return node.tag == "a" and not _sc_norm(_sc_text(node)) and "name" in node.attrs
+
+
+def _sc_iter_blocks(node: _DomNode | str):
+    if isinstance(node, str):
+        return
+    if node.tag in _SC_SKIP_TAGS:
+        return
+    if node.tag == "a" and "name" in node.attrs:
+        yield node
+        return
+    if node.tag in _SC_BLOCK_TAGS:
+        yield node
+        return
+    block_children = [
+        child
+        for child in node.children
+        if not isinstance(child, str) and child.tag in _SC_BLOCK_TAGS
+    ]
+    if node.tag == "div" and not block_children:
+        if _sc_norm(_sc_text(node)):
+            yield node
+        return
+    for child in node.children:
+        yield from _sc_iter_blocks(child)
+
+
+def _sc_first_meaningful(node: _DomNode) -> tuple[str | None, _DomNode | str | None]:
+    for child in node.children:
+        if isinstance(child, str):
+            if child.strip():
+                return "text", child
+        elif not _sc_is_empty_anchor(child) and _sc_norm(_sc_text(child)):
+            return "elem", child
+    return None, None
+
+
+def _sc_title(node: _DomNode) -> tuple[str, str] | None:
+    """Return ``(title, trailing_text)`` when this block starts an entry."""
+
+    if node.tag in {"h2", "h3", "h4"}:
+        title = _sc_norm(_sc_text(node))
+        if re.search(r"\d{4}\s*年\s*计划政策变更", title):
+            return None
+        if title in {"计划政策变更", "Program Policies", "Policy Changes"}:
+            return None
+        return (title, "") if 3 <= len(title) <= 140 else None
+    if node.tag in {"strong", "b"}:
+        title = _sc_norm(_sc_text(node))
+        return (title, "") if 4 <= len(title) <= 140 else None
+
+    kind, first = _sc_first_meaningful(node)
+    if kind != "elem" or not isinstance(first, _DomNode):
+        return None
+    if first.tag not in {"strong", "b"}:
+        return None
+    title = _sc_norm(_sc_text(first))
+    whole = _sc_norm(_sc_text(node))
+    if not title or not whole.startswith(title):
+        return None
+    if title.endswith(("：", ":")) or title in {
+        "注意",
+        "提示",
+        "说明",
+        "Note",
+        "Important",
+    }:
+        return None
+    rest = whole[len(title) :].strip()
+    if 3 <= len(title) <= 140 and len(rest) <= 30:
+        return title, rest
+    return None
+
+
+def _sc_inline(node: _DomNode | str, base_url: str) -> str:
+    if isinstance(node, str):
+        return node
+    if node.tag == "br":
+        return "\n"
+    if node.tag == "a":
+        label = _sc_norm(_sc_text(node))
+        href = node.attrs.get("href", "").strip()
+        if href and label:
+            return f"[{label}]({_resolve_url(base_url, href)})"
+        return label
+    if node.tag in {"strong", "b"}:
+        inner = _sc_norm(_sc_inline_children(node, base_url))
+        return f"**{inner}**" if inner else ""
+    if node.tag in {"em", "i"}:
+        inner = _sc_norm(_sc_inline_children(node, base_url))
+        return f"*{inner}*" if inner else ""
+    if node.tag == "img":
+        src = node.attrs.get("src") or node.attrs.get("data-src")
+        return f"![image]({_resolve_url(base_url, src)})" if src else ""
+    if node.tag in {"ul", "ol"}:
+        return _sc_list_markdown(node, base_url)
+    if node.tag == "table":
+        return _sc_table_markdown(node, base_url)
+    return _sc_inline_children(node, base_url)
+
+
+def _sc_inline_children(node: _DomNode, base_url: str) -> str:
+    return "".join(_sc_inline(child, base_url) for child in node.children)
+
+
+def _sc_list_markdown(node: _DomNode, base_url: str) -> str:
+    lines: list[str] = []
+    for child in node.children:
+        if isinstance(child, _DomNode) and child.tag == "li":
+            text = _sc_norm(_sc_inline_children(child, base_url))
+            if text:
+                lines.append(f"- {text}")
+    return "\n".join(lines)
+
+
+def _sc_table_markdown(node: _DomNode, base_url: str) -> str:
+    rows: list[list[str]] = []
+    for row in _sc_walk_tag(node, "tr"):
+        cells = [
+            _sc_norm(_sc_inline_children(cell, base_url))
+            for cell in row.children
+            if isinstance(cell, _DomNode) and cell.tag in {"td", "th"}
+        ]
+        if cells:
+            rows.append(cells)
+    if not rows:
+        return _sc_norm(_sc_text(node))
+    width = max(len(row) for row in rows)
+    lines = ["| " + " | ".join(row + [""] * (width - len(row))) + " |" for row in rows]
+    lines.insert(1, "| " + " | ".join(["---"] * width) + " |")
+    return "\n".join(lines)
+
+
+def _sc_walk_tag(node: _DomNode, tag: str):
+    for child in node.children:
+        if isinstance(child, _DomNode):
+            if child.tag == tag:
+                yield child
+            else:
+                yield from _sc_walk_tag(child, tag)
+
+
+def _sc_markdown(node: _DomNode, base_url: str) -> str:
+    if node.tag in {"ul", "ol"}:
+        return _sc_list_markdown(node, base_url)
+    if node.tag == "table":
+        return _sc_table_markdown(node, base_url)
+    value = _sc_inline(node, base_url)
+    value = re.sub(r"[ \t]+", " ", value)
+    value = re.sub(r" *\n *", "\n", value)
+    return value.strip()
+
+
+def _sc_safe_date(year: int | str, month: int | str, day: int | str) -> str | None:
+    try:
+        return date(int(year), int(month), int(day)).isoformat()
+    except (TypeError, ValueError):
+        return None
+
+
+def _sc_effective_date(text: str, year_hint: int) -> str | None:
+    text = re.sub(r"\s+", " ", text)
+    patterns = [
+        r"(?:自|从|于|在)\s*" + _SC_FULL_DATE + r"\s*(?:起|开始|生效|实施|适用)",
+        _SC_FULL_DATE + r"\s*(?:起|开始|生效|实施|适用)",
+        r"(?:自|从|于|在)\s*" + _SC_FULL_DATE,
+        r"(?:自|从|于|在)\s*" + _SC_MONTH_DAY + r"\s*(?:起|开始|生效|实施|适用)",
+        r"[（(]\s*" + _SC_MONTH_DAY + r"\s*(?:生效|实施|适用)\s*[）)]",
+    ]
+    for pattern in patterns:
+        match = re.search(pattern, text)
+        if not match:
+            continue
+        groups = match.groups()
+        if len(groups) == 3:
+            value = _sc_safe_date(*groups)
+        else:
+            value = _sc_safe_date(year_hint, *groups)
+        if value:
+            return value
+
+    start = re.match(r"^" + _SC_FULL_DATE, text)
+    if start:
+        value = _sc_safe_date(*start.groups())
+        if value:
+            return value
+
+    for match in re.finditer(_SC_FULL_DATE, text):
+        context = text[max(0, match.start() - 8) : match.end() + 10]
+        if re.search(r"生效|实施|适用|起", context):
+            value = _sc_safe_date(*match.groups())
+            if value:
+                return value
+
+    fallback = re.search(_SC_FULL_DATE, text)
+    if fallback:
+        return _sc_safe_date(*fallback.groups())
+    return None
+
+
+def _sc_entry_id(
+    site: str, year: int, title: str, occurrence: int = 1
+) -> str:
+    key = f"{site}|{year}|{_sc_norm(title)}"
+    if occurrence > 1:
+        key += f"|{occurrence}"
+    digest = hashlib.sha1(key.encode("utf-8")).hexdigest()
+    return f"{site}-{year}-{digest[:12]}"
+
+
+def _sc_page_url(base: str, locale: str) -> str:
+    return (
+        f"{base.rstrip('/')}/help/hub/reference/external/"
+        f"{SELLER_CENTRAL_GUID}?mons_sel_locale={locale.replace('-', '_')}"
+    )
+
+
+def parse_sellercentral_content(
+    content: str, page_url: str, site: str
+) -> list[dict[str, Any]]:
+    """Parse one Seller Central policy page into normalized entries."""
+
+    parser = _DomParser()
+    parser.feed(content)
+    blocks = list(_sc_iter_blocks(parser.root))
+
+    sections: list[dict[str, Any]] = []
+    current: dict[str, Any] | None = None
+    entry: dict[str, Any] | None = None
+    last_anchor: str | None = None
+
+    for block in blocks:
+        if block.tag == "a" and "name" in block.attrs:
+            last_anchor = block.attrs["name"]
+            continue
+        text = _sc_norm(_sc_text(block))
+        if not text:
+            continue
+        if block.tag == "h2":
+            year_match = re.search(r"(\d{4})\s*年\s*计划政策变更", text)
+            if not year_match:
+                # English page fallback: "2026 Program Policies" / "2026 Policy Changes".
+                year_match = re.match(r"^(\d{4})\b", text) if re.search(
+                    r"Policy|Policies", text, re.IGNORECASE
+                ) else None
+            if year_match:
+                current = {"year": int(year_match.group(1)), "entries": []}
+                sections.append(current)
+                entry = None
+                continue
+        if current is None:
+            continue
+        if re.match(r"^(下面|以下|The following|This page|本页)", text):
+            continue
+
+        title_info = _sc_title(block)
+        if title_info is not None:
+            title, rest = title_info
+            entry = {
+                "title": title,
+                "year": current["year"],
+                "body": [],
+                "anchor": last_anchor,
+            }
+            current["entries"].append(entry)
+            last_anchor = None
+            if rest:
+                entry["body"].append(rest)
+            continue
+
+        if entry is None:
+            title = re.split(r"[。；;]", text)[0][:80] or "政策更新"
+            entry = {
+                "title": title,
+                "year": current["year"],
+                "body": [],
+                "anchor": last_anchor,
+            }
+            current["entries"].append(entry)
+            last_anchor = None
+        body = _sc_markdown(block, page_url)
+        if body:
+            entry["body"].append(body)
+
+    items: dict[str, dict[str, Any]] = {}
+    seen_titles: dict[tuple[int, str], int] = {}
+    for section in sections:
+        for raw in section["entries"]:
+            title = _sc_norm(raw["title"])
+            body = "\n\n".join(raw["body"]).strip()
+            if not title:
+                continue
+            key = (section["year"], title)
+            occurrence = seen_titles.get(key, 0) + 1
+            seen_titles[key] = occurrence
+            entry_id = _sc_entry_id(
+                site, section["year"], title, occurrence
+            )
+            anchor = raw.get("anchor")
+            url = page_url + (f"#{anchor}" if anchor else "")
+            effective = _sc_effective_date(f"{title}\n{body}", section["year"])
+            item = {
+                "id": entry_id,
+                "title": title,
+                "summaryZh": None,
+                "publishedAt": None,
+                "effectiveDate": effective,
+                "year": section["year"],
+                "url": url,
+                "anchor": anchor,
+                "source": "amazon-seller-central-policy",
+                "site": site,
+                "category": "policy",
+                "bodyMarkdown": body,
+                "_searchText": f"{title}\n{body}",
+                "_bodyHash": hashlib.sha1(body.encode("utf-8")).hexdigest(),
+            }
+            existing = items.get(entry_id)
+            if existing is None or len(body) > len(existing["bodyMarkdown"]):
+                items[entry_id] = item
+
+    return list(items.values())
+
+
+def _sc_cache_path(cache_dir: str | None) -> Path:
+    root = Path(cache_dir).expanduser() if cache_dir else Path.home() / ".cache" / "amazon-policy-feed"
+    return root / "sellercentral.json"
+
+
+def _sc_load_cache(path: Path) -> tuple[dict[str, Any], bool, str | None]:
+    if not path.is_file():
+        return {"version": 1, "sites": {}}, False, None
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"version": 1, "sites": {}}, False, f"缓存读取失败，已忽略：{exc}"
+    if not isinstance(payload, dict) or not isinstance(payload.get("sites"), dict):
+        return {"version": 1, "sites": {}}, False, "缓存格式异常，已忽略。"
+    return payload, True, None
+
+
+def _sc_save_cache(path: Path, cache: dict[str, Any]) -> str | None:
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = path.with_suffix(path.suffix + ".tmp")
+        temporary.write_text(
+            json.dumps(cache, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        os.replace(temporary, path)
+        return None
+    except OSError as exc:
+        return f"缓存写入失败：{exc}"
+
+
+def _sc_apply_cache(
+    entries: list[dict[str, Any]],
+    previous: dict[str, Any] | None,
+    now: str,
+    cache_existed: bool,
+) -> dict[str, Any]:
+    if not isinstance(previous, dict):
+        previous = {}
+    old_entries = previous.get("entries", {})
+    if not isinstance(old_entries, dict):
+        old_entries = {}
+    new_entries: dict[str, Any] = {}
+    for entry in entries:
+        entry_id = entry["id"]
+        old = old_entries.get(entry_id)
+        if old:
+            first_seen = old.get("firstSeenAt") or now
+            if old.get("bodyHash") != entry["_bodyHash"]:
+                updated = now
+            else:
+                updated = old.get("updatedAt") or first_seen
+            entry["isNew"] = False
+        else:
+            first_seen = now
+            updated = now
+            entry["isNew"] = cache_existed
+        entry["firstSeenAt"] = first_seen
+        entry["updatedAt"] = updated
+        new_entries[entry_id] = {
+            "firstSeenAt": first_seen,
+            "updatedAt": updated,
+            "bodyHash": entry["_bodyHash"],
+        }
+    return {
+        "pageVersion": (previous or {}).get("pageVersion"),
+        "fetchedAt": now,
+        "entries": new_entries,
+    }
+
+
+def _sc_normalize_output(entry: dict[str, Any], include_body: bool = False) -> dict[str, Any]:
+    output = {
+        "id": entry["id"],
+        "title": entry["title"],
+        "summaryZh": None,
+        "publishedAt": None,
+        "effectiveDate": entry.get("effectiveDate"),
+        "year": entry.get("year"),
+        "url": entry.get("url"),
+        "anchor": entry.get("anchor"),
+        "source": "amazon-seller-central-policy",
+        "site": entry.get("site"),
+        "category": "policy",
+        "firstSeenAt": entry.get("firstSeenAt"),
+        "updatedAt": entry.get("updatedAt"),
+        "isNew": bool(entry.get("isNew")),
+    }
+    if include_body:
+        output["markdown"] = entry.get("bodyMarkdown") or ""
+    return output
+
+
+def sellercentral_fetch_site(
+    site: str,
+    *,
+    locale: str,
+    timeout: int,
+    base_url: str | None = None,
+) -> dict[str, Any]:
+    domain = SELLER_CENTRAL_DOMAINS.get(site)
+    if not domain:
+        raise FeedError(
+            "invalid_site",
+            f"Seller Central 没有配置站点：{site!r}",
+            exit_code=2,
+        )
+    base = (base_url or f"https://{domain}").rstrip("/")
+    endpoint = f"{base}/help/hub/mons-api/GetHelpTopic"
+    headers = {
+        "Accept": "application/json, text/plain, */*",
+        "Origin": base,
+        "Referer": _sc_page_url(base, locale),
+    }
+    status, text, _ = http_request(
+        endpoint,
+        method="POST",
+        payload={
+            "guid": SELLER_CENTRAL_GUID,
+            "locale": locale,
+            "statuses": ["Live"],
+            "consistentRead": True,
+        },
+        headers=headers,
+        timeout=timeout,
+        retries=0,
+    )
+    if status in {401, 403}:
+        raise FeedError(
+            "sellercentral_blocked",
+            f"{site} 的 Seller Central 帮助中心返回 HTTP {status}。",
+            hint="该站点可能对当前网络地区限制；可改用 --provider public 或 linkfox。",
+            exit_code=5,
+        )
+    if status != 200:
+        raise FeedError(
+            "sellercentral_http_error",
+            f"{site} 的 Seller Central 帮助中心返回 HTTP {status}。",
+            exit_code=5,
+        )
+    try:
+        payload = json.loads(text.lstrip("\ufeff"))
+    except json.JSONDecodeError as exc:
+        raise FeedError(
+            "sellercentral_bad_json",
+            f"{site} 的 Seller Central 返回的不是 JSON，可能是登录页或风控页。",
+            hint="稍后重试，或改用 --provider public / linkfox。",
+            exit_code=5,
+        ) from exc
+    topic = payload.get("topic") or {}
+    content = topic.get("content")
+    if not isinstance(content, str) or not content.strip():
+        raise FeedError(
+            "sellercentral_empty",
+            f"{site} 的 Seller Central 政策页没有正文。",
+            exit_code=5,
+        )
+    page_url = _sc_page_url(base, locale)
+    entries = parse_sellercentral_content(content, page_url, site)
+    if not entries:
+        raise FeedError(
+            "sellercentral_parse_failed",
+            f"{site} 的 Seller Central 政策页没有解析到条目。",
+            hint="页面结构可能变化；请报告样例，或改用 public / linkfox。",
+            exit_code=5,
+        )
+    return {
+        "site": site,
+        "pageVersion": topic.get("version"),
+        "pageUrl": page_url,
+        "entries": entries,
+        "fetchedAt": _iso_now(),
+    }
+
+
+def _sc_filter_by_date(
+    entries: list[dict[str, Any]],
+    *,
+    date_basis: str,
+    start: datetime | None,
+    end: datetime | None,
+) -> tuple[list[dict[str, Any]], list[str]]:
+    warnings: list[str] = []
+    if date_basis == "all" or start is None or end is None:
+        return entries, warnings
+
+    if date_basis == "effective":
+        kept: list[dict[str, Any]] = []
+        missing = 0
+        for entry in entries:
+            value = entry.get("effectiveDate")
+            if not value:
+                missing += 1
+                continue
+            parsed = _date_or_none(value)
+            if parsed is None:
+                missing += 1
+                continue
+            if start.date() <= parsed <= end.date():
+                kept.append(entry)
+        if missing:
+            warnings.append(
+                f"{missing} 条政策未解析出生效日期，已从 effective 日期筛选中排除；"
+                "可用 --date-basis all 查看全部。"
+            )
+        return kept, warnings
+
+    if date_basis == "first-seen":
+        start_ts, end_ts = start.timestamp(), end.timestamp()
+        kept = []
+        for entry in entries:
+            stamps = [
+                entry.get("firstSeenAt"),
+                entry.get("updatedAt"),
+            ]
+            parsed_stamps = [
+                _parse_iso_datetime(stamp)
+                for stamp in stamps
+                if isinstance(stamp, str)
+            ]
+            if any(
+                stamp is not None and start_ts <= stamp.timestamp() <= end_ts
+                for stamp in parsed_stamps
+            ):
+                kept.append(entry)
+        return kept, warnings
+
+    raise FeedError(
+        "invalid_date_basis",
+        f"未知日期口径：{date_basis!r}",
+        exit_code=2,
+    )
+
+
+def sellercentral_list(
+    *,
+    sites: list[str],
+    locale: str,
+    start: datetime | None,
+    end: datetime | None,
+    date_basis: str,
+    keyword: str | None,
+    page: int,
+    page_size: int,
+    timeout: int,
+    base_url: str | None,
+    cache_dir: str | None,
+    use_cache: bool,
+) -> dict[str, Any]:
+    if date_basis == "first-seen" and not use_cache:
+        raise FeedError(
+            "cache_required",
+            "--date-basis first-seen 需要缓存；不要同时使用 --no-cache。",
+            exit_code=2,
+        )
+
+    warnings: list[str] = []
+    all_entries: list[dict[str, Any]] = []
+    successes = 0
+    page_urls: list[str] = []
+
+    cache_path = _sc_cache_path(cache_dir)
+    cache: dict[str, Any] = {"version": 1, "sites": {}}
+    cache_existed = False
+    if use_cache:
+        cache, cache_existed, cache_warning = _sc_load_cache(cache_path)
+        if cache_warning:
+            warnings.append(cache_warning)
+
+    now = _iso_now()
+    for site in sites:
+        try:
+            payload = sellercentral_fetch_site(
+                site, locale=locale, timeout=timeout, base_url=base_url
+            )
+        except FeedError as exc:
+            warnings.append(f"{site}: {exc.message}")
+            continue
+        successes += 1
+        page_urls.append(payload["pageUrl"])
+        entries = payload["entries"]
+        if use_cache:
+            site_cache = _sc_apply_cache(
+                entries,
+                (cache.get("sites") or {}).get(site),
+                now,
+                cache_existed,
+            )
+            site_cache["pageVersion"] = payload.get("pageVersion")
+            cache.setdefault("sites", {})[site] = site_cache
+        else:
+            for entry in entries:
+                entry["firstSeenAt"] = None
+                entry["updatedAt"] = None
+                entry["isNew"] = False
+        all_entries.extend(entries)
+
+    if successes == 0:
+        raise FeedError(
+            "sellercentral_unavailable",
+            "所有站点的 Seller Central 政策页都抓取失败。",
+            hint="检查网络/地区限制；可改用 --provider public 或 linkfox。",
+            exit_code=5,
+        )
+
+    if use_cache:
+        save_warning = _sc_save_cache(cache_path, cache)
+        if save_warning:
+            warnings.append(save_warning)
+
+    if date_basis == "first-seen":
+        if not cache_existed:
+            warnings.append(
+                "首次运行没有历史基线；所有条目的 firstSeenAt 都是本次抓取时间，"
+                "从下一次运行开始才能识别“新出现/已更新”。"
+            )
+
+    if keyword:
+        needle = keyword.casefold()
+        all_entries = [
+            entry
+            for entry in all_entries
+            if needle in (entry.get("_searchText") or "").casefold()
+        ]
+
+    all_entries, date_warnings = _sc_filter_by_date(
+        all_entries, date_basis=date_basis, start=start, end=end
+    )
+    warnings.extend(date_warnings)
+
+    all_entries.sort(
+        key=lambda entry: (
+            entry.get("effectiveDate") is not None,
+            entry.get("effectiveDate") or "",
+            entry.get("year") or 0,
+            entry.get("title") or "",
+        ),
+        reverse=True,
+    )
+
+    offset = (page - 1) * page_size
+    page_entries = all_entries[offset : offset + page_size]
+    next_page = page + 1 if offset + page_size < len(all_entries) else None
+
+    items = [_sc_normalize_output(entry) for entry in page_entries]
+    source_url = (
+        page_urls[0]
+        if len(page_urls) == 1
+        else _sc_page_url("https://sellercentral.amazon.com", locale)
+    )
+    return {
+        "provider": "sellercentral",
+        "query": {
+            "site": sites[0] if len(sites) == 1 else "all",
+            "from": start.strftime("%Y-%m-%d") if start else None,
+            "to": end.strftime("%Y-%m-%d") if end else None,
+            "category": "policy",
+            "keyword": keyword,
+            "page": page,
+            "pageSize": page_size,
+            "dateBasis": date_basis,
+            "locale": locale,
+        },
+        "returned": len(items),
+        "items": items,
+        "nextPage": next_page,
+        "source": {
+            "name": "Amazon Seller Central 计划政策变更",
+            "url": source_url,
+            "sites": sites,
+            "fetchedAt": now,
+        },
+        "warnings": warnings,
+    }
+
+
+def sellercentral_detail(
+    *,
+    article_id: str,
+    locale: str,
+    timeout: int,
+    base_url: str | None,
+) -> dict[str, Any]:
+    match = re.fullmatch(r"([A-Z]{2})-(\d{4})-([0-9a-f]{12})", article_id)
+    if not match:
+        raise FeedError(
+            "invalid_id",
+            f"Seller Central 的 id 应为 US-2026-xxxxxxxxxxxx 形式：{article_id!r}",
+            hint="使用 list --provider sellercentral 返回的 id。",
+            exit_code=2,
+        )
+    site = match.group(1)
+    payload = sellercentral_fetch_site(
+        site, locale=locale, timeout=timeout, base_url=base_url
+    )
+    for entry in payload["entries"]:
+        if entry["id"] == article_id:
+            normalized = _sc_normalize_output(entry, include_body=True)
+            return {
+                "provider": "sellercentral",
+                **normalized,
+                "warnings": [],
+            }
+    raise FeedError(
+        "not_found",
+        f"没有找到政策条目：{article_id}",
+        hint="政策页可能已更新；请重新运行 list 获取最新 id。",
+        exit_code=5,
+    )
+
+
+# ---------------------------------------------------------------------------
 # LinkFox provider
 # ---------------------------------------------------------------------------
 
@@ -957,11 +1802,16 @@ def linkfox_detail(
 def render_list_markdown(result: dict[str, Any]) -> str:
     query = result["query"]
     provider = result["provider"]
+    time_range = (
+        f"{query['from']} → {query['to']}"
+        if query.get("from") and query.get("to")
+        else "全部"
+    )
     lines = [
         "# 亚马逊政策资讯",
         "",
         f"- 数据源：{result['source']['name']}（{provider}）",
-        f"- 时间范围：{query['from']} → {query['to']}",
+        f"- 时间范围：{time_range}",
         f"- 分类：{CATEGORY_LABELS.get(query['category'], query['category'])}",
         f"- 站点：{query.get('site') or '不限（public 源不区分站点）'}",
         f"- 关键词：{query.get('keyword') or '无'}",
@@ -971,7 +1821,12 @@ def render_list_markdown(result: dict[str, Any]) -> str:
     if not result["items"]:
         lines.append("没有符合条件的资讯。")
     for item in result["items"]:
-        lines.append(f"## {item.get('publishedAt') or '日期未知'} · {item['title']}")
+        date_label = item.get("effectiveDate") or item.get("publishedAt") or "日期未知"
+        site_label = f" · {item['site']}" if item.get("site") else ""
+        lines.append(f"## {date_label}{site_label} · {item['title']}")
+        if item.get("effectiveDate"):
+            lines.append("")
+            lines.append(f"生效日期：{item['effectiveDate']}")
         if item.get("summaryZh"):
             lines.append("")
             lines.append(str(item["summaryZh"]).strip())
@@ -988,11 +1843,16 @@ def render_list_markdown(result: dict[str, Any]) -> str:
 
 def render_brief(result: dict[str, Any], limit: int) -> str:
     query = result["query"]
+    time_range = (
+        f"{query['from']} → {query['to']}"
+        if query.get("from") and query.get("to")
+        else "全部"
+    )
     lines = [
         "# 亚马逊政策资讯简报",
         "",
         f"- 数据源：{result['source']['name']}",
-        f"- 时间范围：{query['from']} → {query['to']}",
+        f"- 时间范围：{time_range}",
         f"- 分类：{CATEGORY_LABELS.get(query['category'], query['category'])}",
         f"- 站点：{query.get('site') or '不限'}",
         f"- 关键词：{query.get('keyword') or '无'}",
@@ -1011,23 +1871,37 @@ def render_brief(result: dict[str, Any], limit: int) -> str:
     if not items:
         lines.append("没有符合条件的资讯。")
     for item in items:
-        lines.append(f"## {item.get('publishedAt') or '日期未知'} · {item['title']}")
+        date_label = item.get("effectiveDate") or item.get("publishedAt") or "日期未知"
+        site_label = f" · {item['site']}" if item.get("site") else ""
+        lines.append(f"## {date_label}{site_label} · {item['title']}")
         lines.append("")
+        if item.get("effectiveDate"):
+            lines.append(f"生效日期：{item['effectiveDate']}")
         if item.get("summaryZh"):
             lines.append(str(item["summaryZh"]).strip())
         if item.get("url"):
             lines.append("")
             lines.append(f"原文：{item['url']}")
         lines.append("")
+    for warning in result.get("warnings") or []:
+        lines.append(f"> 注意：{warning}")
     return "\n".join(lines).strip() + "\n"
 
 
 def render_sites_markdown() -> str:
-    lines = ["# 亚马逊站点代码", "", "| 代码 | 站点 |", "|---|---|"]
+    lines = [
+        "# 亚马逊站点代码",
+        "",
+        "| 代码 | 站点 | Seller Central 域名 |",
+        "|---|---|---|",
+    ]
     for code, name in SITE_CODES.items():
-        lines.append(f"| `{code}` | {name} |")
+        domain = SELLER_CENTRAL_DOMAINS.get(code, "")
+        lines.append(f"| `{code}` | {name} | `{domain}` |")
     lines.append("")
-    lines.append("`public` provider 不使用站点代码；站点筛选请用 `--provider linkfox`。")
+    lines.append(
+        "`sellercentral` 和 `linkfox` 支持站点筛选；`public` 是全球开店中文资讯，不使用站点代码。"
+    )
     return "\n".join(lines) + "\n"
 
 
@@ -1050,9 +1924,12 @@ def _print_json(payload: dict[str, Any], pretty: bool) -> None:
 def _common_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--provider",
-        choices=["public", "linkfox", "auto"],
-        default="public",
-        help="public（免费官方源，默认）、linkfox（需 Key）或 auto。",
+        choices=["sellercentral", "public", "linkfox", "auto"],
+        default="auto",
+        help=(
+            "sellercentral（官方站点政策页，默认有 --site 时）、public（官方中文资讯，"
+            "默认无 --site 时）、linkfox（需 Key）或 auto。"
+        ),
     )
     parser.add_argument(
         "--timeout", type=int, default=30, help="单次请求超时秒数，默认 30。"
@@ -1066,6 +1943,35 @@ def _common_options(parser: argparse.ArgumentParser) -> None:
         "--summary-url",
         default=os.getenv("AMAZON_POLICY_SUMMARY_URL", PUBLIC_SUMMARY_URL),
         help="public provider 的列表页地址。",
+    )
+    parser.add_argument(
+        "--sellercentral-base",
+        default=None,
+        help="Seller Central 基地址（测试/代理用；默认按站点域名）。",
+    )
+    parser.add_argument(
+        "--locale",
+        default="zh-CN",
+        help="Seller Central 语言，例如 zh-CN、en-US、ja-JP。",
+    )
+    parser.add_argument(
+        "--date-basis",
+        choices=["effective", "first-seen", "all"],
+        default="effective",
+        help=(
+            "sellercentral 的日期口径：effective（生效日期，默认）、"
+            "first-seen（首次看到/最后更新，需要缓存）、all（不过滤）。"
+        ),
+    )
+    parser.add_argument(
+        "--cache-dir",
+        default=None,
+        help="sellercentral 缓存目录，默认 ~/.cache/amazon-policy-feed。",
+    )
+    parser.add_argument(
+        "--no-cache",
+        action="store_true",
+        help="不读写 sellercentral 缓存（first-seen 口径将不可用）。",
     )
     parser.add_argument(
         "--api-key",
@@ -1083,7 +1989,10 @@ def _window_options(parser: argparse.ArgumentParser) -> None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="policy_feed.py",
-        description="Query Amazon seller policy news (public feed or LinkFox API).",
+        description=(
+            "Query Amazon seller policy news (Seller Central policy pages, "
+            "public news feed, or LinkFox API)."
+        ),
     )
     parser.add_argument("--version", action="version", version=VERSION)
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -1093,12 +2002,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
     _common_options(list_parser)
     _window_options(list_parser)
-    list_parser.add_argument("--site", default=None, help="LinkFox 站点代码，如 US。")
+    list_parser.add_argument(
+        "--site",
+        default=None,
+        help="站点代码，如 US、UK、DE；sellercentral 可用 all 或逗号分隔。",
+    )
     list_parser.add_argument(
         "--category",
         choices=["policy", "brand", "product", "all"],
         default="policy",
-        help="public 源分类；linkfox 固定为 policy。",
+        help="public 源分类；sellercentral / linkfox 固定为 policy（all 等价）。",
     )
     list_parser.add_argument("--keyword", default=None, help="标题/摘要关键词过滤。")
     list_parser.add_argument("--page", type=int, default=1, help="页码，从 1 开始。")
@@ -1166,31 +2079,122 @@ def _normalize_site(site: str | None) -> str | None:
     return code
 
 
+def _normalize_sites(site: str | None) -> list[str]:
+    if site is None:
+        return ["US"]
+    value = site.strip()
+    if value.lower() == "all":
+        return list(SITE_CODES)
+    codes = [part.strip().upper() for part in value.split(",") if part.strip()]
+    if not codes:
+        raise FeedError(
+            "invalid_site",
+            "站点不能为空。",
+            exit_code=2,
+        )
+    for code in codes:
+        if code not in SITE_CODES:
+            raise FeedError(
+                "invalid_site",
+                f"未知站点代码：{code!r}",
+                hint="运行 sites 查看可用代码，例如 US、UK、DE、JP。",
+                exit_code=2,
+            )
+    return codes
+
+
 def _effective_provider(requested: str, site: str | None) -> tuple[str, list[str]]:
     warnings: list[str] = []
     if requested == "auto":
-        if site and (os.getenv("LINKFOXAGENT_API_KEY") or "").strip():
-            return "linkfox", warnings
         if site:
-            warnings.append(
-                "指定了 --site 但没有 LINKFOXAGENT_API_KEY；已回退到 public，"
-                "public 不支持站点筛选。"
-            )
+            return "sellercentral", warnings
         return "public", warnings
     if requested == "public" and site:
         warnings.append(
             "public provider 不支持站点筛选，--site 已忽略；要按站点查请用 "
-            "--provider linkfox。"
+            "--provider sellercentral。"
         )
     return requested, warnings
 
 
 def command_list(args: argparse.Namespace) -> dict[str, Any]:
     _validate_paging(args.page, args.page_size)
-    start, end = resolve_window(args.days, args.from_value, args.to_value)
-    site = _normalize_site(args.site)
-    provider, warnings = _effective_provider(args.provider, site)
-    if provider == "linkfox":
+    raw_site = (args.site or "").strip() or None
+    if raw_site and (raw_site.lower() == "all" or "," in raw_site):
+        site = None
+        provider, warnings = _effective_provider(args.provider, raw_site)
+    else:
+        site = _normalize_site(raw_site)
+        provider, warnings = _effective_provider(args.provider, site)
+
+    if provider != "sellercentral" and raw_site and (
+        raw_site.lower() == "all" or "," in raw_site
+    ):
+        raise FeedError(
+            "invalid_site",
+            "多站点（all 或逗号分隔）只支持 sellercentral provider。",
+            exit_code=2,
+        )
+
+    if provider == "sellercentral":
+        if args.date_basis == "all" and (
+            args.days is not None or args.from_value or args.to_value
+        ):
+            raise FeedError(
+                "invalid_date_basis",
+                "--date-basis all 不能和 --days/--from/--to 同时使用。",
+                exit_code=2,
+            )
+        if args.category not in {"policy", "all"}:
+            raise FeedError(
+                "unsupported_category",
+                "Seller Central 政策页只有 policy 类；不能指定 brand/product。",
+                exit_code=2,
+            )
+        if args.date_basis == "all":
+            start, end = None, None
+        else:
+            start, end = resolve_window(args.days, args.from_value, args.to_value)
+        try:
+            result = sellercentral_list(
+                sites=_normalize_sites(args.site),
+                locale=args.locale,
+                start=start,
+                end=end,
+                date_basis=args.date_basis,
+                keyword=args.keyword,
+                page=args.page,
+                page_size=args.page_size,
+                timeout=args.timeout,
+                base_url=args.sellercentral_base,
+                cache_dir=args.cache_dir,
+                use_cache=not args.no_cache,
+            )
+        except FeedError as exc:
+            if args.provider != "auto":
+                raise
+            warnings.append(
+                f"sellercentral 抓取失败，已回退 public（不做站点筛选）：{exc.message}"
+            )
+            start, end = resolve_window(args.days, args.from_value, args.to_value)
+            result = public_list(
+                summary_url=args.summary_url,
+                start=start,
+                end=end,
+                category=args.category,
+                keyword=args.keyword,
+                page=args.page,
+                page_size=args.page_size,
+                timeout=args.timeout,
+            )
+    elif provider == "linkfox":
+        start, end = resolve_window(args.days, args.from_value, args.to_value)
+        if args.date_basis != "effective":
+            raise FeedError(
+                "unsupported_date_basis",
+                "LinkFox provider 只支持 --date-basis effective。",
+                exit_code=2,
+            )
         if args.category not in {"policy", "all"}:
             raise FeedError(
                 "unsupported_category",
@@ -1209,6 +2213,13 @@ def command_list(args: argparse.Namespace) -> dict[str, Any]:
             timeout=args.timeout,
         )
     else:
+        start, end = resolve_window(args.days, args.from_value, args.to_value)
+        if args.date_basis != "effective":
+            raise FeedError(
+                "unsupported_date_basis",
+                "public provider 只支持 --date-basis effective。",
+                exit_code=2,
+            )
         result = public_list(
             summary_url=args.summary_url,
             start=start,
@@ -1225,8 +2236,40 @@ def command_list(args: argparse.Namespace) -> dict[str, Any]:
 
 def command_detail(args: argparse.Namespace) -> dict[str, Any]:
     site = _normalize_site(args.site)
-    provider, warnings = _effective_provider(args.provider, site)
-    if provider == "linkfox":
+    warnings: list[str] = []
+    if args.provider == "auto":
+        if args.id and re.fullmatch(r"[A-Z]{2}-\d{4}-[0-9a-f]{12}", args.id):
+            provider = "sellercentral"
+        elif args.id and re.fullmatch(r"[0-9a-zA-Z]{16,64}", args.id):
+            provider = "linkfox"
+        else:
+            provider = "public"
+    else:
+        provider = args.provider
+    if provider == "public" and site:
+        warnings.append(
+            "public provider 不支持站点筛选，--site 已忽略；要按站点查请用 "
+            "--provider sellercentral。"
+        )
+    if provider == "sellercentral":
+        if not args.id:
+            raise FeedError(
+                "missing_argument", "sellercentral detail 需要 --id。", exit_code=2
+            )
+        id_site = args.id.split("-", 1)[0].upper()
+        if site and site != id_site:
+            raise FeedError(
+                "site_mismatch",
+                f"--site {site} 与 id 里的站点 {id_site} 不一致。",
+                exit_code=2,
+            )
+        result = sellercentral_detail(
+            article_id=args.id,
+            locale=args.locale,
+            timeout=args.timeout,
+            base_url=args.sellercentral_base,
+        )
+    elif provider == "linkfox":
         if not args.id:
             raise FeedError("missing_argument", "linkfox detail 需要 --id。", exit_code=2)
         result = linkfox_detail(
@@ -1256,8 +2299,18 @@ def command_brief(args: argparse.Namespace) -> dict[str, Any]:
 
 def command_sites(args: argparse.Namespace) -> dict[str, Any]:
     return {
-        "sites": [{"code": code, "name": name} for code, name in SITE_CODES.items()],
-        "note": "站点筛选仅 linkfox provider 支持；public 为全球开店中文资讯。",
+        "sites": [
+            {
+                "code": code,
+                "name": name,
+                "sellerCentralDomain": SELLER_CENTRAL_DOMAINS.get(code),
+            }
+            for code, name in SITE_CODES.items()
+        ],
+        "note": (
+            "sellercentral 和 linkfox 支持站点筛选；"
+            "public 为全球开店中文资讯，不使用站点代码。"
+        ),
     }
 
 
