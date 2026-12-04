@@ -1,6 +1,6 @@
 ---
 name: amazon-policy-feed
-version: 0.2.0
+version: 0.2.1
 description: Query Amazon seller policy and regulation updates for a specific marketplace and date range, with titles, effective dates, original links and full text. Use when the user asks for 亚马逊政策, 亚马逊新规, 平台政策更新, 合规公告, 费用变更, FBA 政策, 卖家政策预警, Amazon policy update, Seller Central policy, or policy feed. Supports official Seller Central "Program Policies" pages for 23 marketplaces (US, UK, DE, JP, ...), the Amazon Global Selling China news feed, and an optional LinkFox API with AI Chinese summaries. Tracks first-seen and updated entries in a local cache. This is an information retrieval tool, not legal advice; always verify effective dates and applicability against the original.
 ---
 
