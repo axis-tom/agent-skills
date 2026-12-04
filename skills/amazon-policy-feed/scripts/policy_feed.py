@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Amazon seller policy feed.
 
-Two providers:
+Three providers:
 
-* ``public``  - Amazon Global Selling China's public news feed (no key).
-* ``linkfox`` - LinkFox policy feed API (``LINKFOXAGENT_API_KEY``).
+* ``sellercentral`` - official per-marketplace "Program Policies" pages.
+* ``public``        - Amazon Global Selling China's public news feed.
+* ``linkfox``       - LinkFox policy feed API (``LINKFOXAGENT_API_KEY``).
 
 Only the Python standard library is used so the skill works from a zip.
 """
@@ -21,16 +22,16 @@ import os
 import re
 import sys
 import time
-from html.parser import HTMLParser
 import urllib.error
 import urllib.parse
 import urllib.request
 import zlib
 from datetime import date, datetime, timedelta, timezone
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Iterable
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 
 PUBLIC_SUMMARY_URL = "https://gs.amazon.cn/news/summary.html"
 PUBLIC_ARTICLE_BASE = "https://gs.amazon.cn/news/"
@@ -1170,7 +1171,11 @@ def parse_sellercentral_content(
 
 
 def _sc_cache_path(cache_dir: str | None) -> Path:
-    root = Path(cache_dir).expanduser() if cache_dir else Path.home() / ".cache" / "amazon-policy-feed"
+    root = (
+        Path(cache_dir).expanduser()
+        if cache_dir
+        else Path.home() / ".cache" / "amazon-policy-feed"
+    )
     return root / "sellercentral.json"
 
 
