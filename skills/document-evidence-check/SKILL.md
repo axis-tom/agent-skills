@@ -1,6 +1,6 @@
 ---
 name: document-evidence-check
-version: 0.1.0
+version: 0.1.1
 description: Screen seller documents and certificates for e-commerce compliance. Use when the user asks for 文件核验, 证书核验, 证据清单, CPC, GCC, FCC SDoC/FCC ID, SDS, UN38.3, DoC, 品牌授权, UFLPA, or "这份证书够不够". Checks type, issuer role, validity, model/site scope and listing consistency, and returns missing / registered_unverified / verified / failed / expired. Also generates clearly watermarked synthetic document fixtures for testing. Formal verification only, not authenticity or legal advice.
 ---
 
