@@ -1,0 +1,520 @@
+{
+  "schema_version": "0.2.0",
+  "sku_id": "AMZ-B0BTYCRJSS-H01",
+  "target": {
+    "marketplace": "amazon",
+    "site": "US",
+    "language": "en-US",
+    "asin": "B0BTYCRJSS",
+    "listing_url": "https://www.amazon.com/dp/B0BTYCRJSS",
+    "captured_at": "2026-12-10T13:11:05+00:00",
+    "category_path": [
+      "electronics"
+    ],
+    "fulfillment": "unknown"
+  },
+  "brand": {
+    "name": "Soundcore",
+    "brand_registry_status": "unknown"
+  },
+  "identity": {
+    "model_number": "A3949",
+    "condition": "new",
+    "gtin": {
+      "type": "UPC",
+      "value": "000000000000"
+    }
+  },
+  "listing_content": {
+    "title": "Soundcore by Anker P20i True Wireless Earbuds, with Big Bass, 30H Playtime | Bluetooth 5.3, Water-Resistant, 2 Mics for AI Clear Calls, 22 Preset EQs, Customization via App",
+    "bullets": [
+      "Powerful Bass: soundcore P20i true wireless earbuds have oversized 10mm drivers that deliver powerful sound with boosted bass so you can lose yourself in your favorite songs.",
+      "Personalized Listening Experience: Use the soundcore app to customize the controls and choose from 22 EQ presets. With \"Find My Earbuds\", a lost earbud can emit noise to help you locate it.",
+      "Long Playtime, Fast Charging: Get 10 hours of battery life on a single charge with a case that extends it to 30 hours. If P20i true wireless earbuds are low on power, a quick 10-minute charge will give you 2 hours of playtime.",
+      "Portable On-the-Go Design: soundcore P20i true wireless earbuds and the charging case are compact and lightweight with a lanyard attached. It's small enough to slip in your pocket, or clip on your bag or keys–so you never worry about space.",
+      "AI-Enhanced Clear Calls: 2 built-in mics and an AI algorithm work together to pick up your voice so that you never have to shout over the phone."
+    ],
+    "description": "Tuned to You Fine-tune the way you listen with 22 preset EQs to choose from, including our signature BassUp EQ. Ready for Gaming Immerse yourself in mobile games. Activate gaming mode via the app for enhanced in-game sounds. 1 22 Preset EQs 2 Gaming Mode Stay Attached with a Lanyard Keep your earbuds on you at all times with a portable case and lanyard. Small enough to slip in your pocket, clip on your bag or keys–so you never worry about space. Comfortable, Feather-Light Fit soundcore P20i true wireless earbuds are lightweight with an ergonomic shape to fit comfortably in your ears for long listening sessions. Effortless Sound Fast Charging Fast charge for 10 mins for an extra 2 hours of power. A full charge gives 10 hours of playtime and 30 hours with the charging case. Tap to Control Take control of soundcore P20i true wireless earbuds with simple tap controls which can be customized in the soundcore app. Bluetooth 5.3 The latest Bluetooth version has fast transmission speeds, so you always get a stable connection, even in busy crowds. Single Earbud Mode Want more awareness of your surroundings or to extend playtime further? Simply take one earbud out of the case, and it will enter Single Earbud mode.",
+    "search_terms": [],
+    "pricing": {
+      "currency": "USD",
+      "list_price": 18.39
+    }
+  },
+  "media": {
+    "assets": [
+      {
+        "id": "img-01",
+        "role": "main",
+        "uri": "https://m.media-amazon.com/images/I/51+qzpA7y+L._AC_SL1341_.jpg",
+        "source_url": "https://m.media-amazon.com/images/I/51+qzpA7y+L._AC_SL1341_.jpg",
+        "captured_at": "2026-12-10T13:11:05+00:00",
+        "format": "jpg",
+        "origin": "downloaded_unknown"
+      },
+      {
+        "id": "img-02",
+        "role": "secondary",
+        "uri": "https://m.media-amazon.com/images/I/719eAwTslfL._AC_SL1500_.jpg",
+        "source_url": "https://m.media-amazon.com/images/I/719eAwTslfL._AC_SL1500_.jpg",
+        "captured_at": "2026-12-10T13:11:05+00:00",
+        "format": "jpg",
+        "origin": "downloaded_unknown"
+      },
+      {
+        "id": "img-03",
+        "role": "secondary",
+        "uri": "https://m.media-amazon.com/images/I/61uv-+LK3TL._AC_SL1500_.jpg",
+        "source_url": "https://m.media-amazon.com/images/I/61uv-+LK3TL._AC_SL1500_.jpg",
+        "captured_at": "2026-12-10T13:11:05+00:00",
+        "format": "jpg",
+        "origin": "downloaded_unknown"
+      },
+      {
+        "id": "img-04",
+        "role": "secondary",
+        "uri": "https://m.media-amazon.com/images/I/518Y0jfy-9L._AC_SL1500_.jpg",
+        "source_url": "https://m.media-amazon.com/images/I/518Y0jfy-9L._AC_SL1500_.jpg",
+        "captured_at": "2026-12-10T13:11:05+00:00",
+        "format": "jpg",
+        "origin": "downloaded_unknown"
+      },
+      {
+        "id": "img-05",
+        "role": "secondary",
+        "uri": "https://m.media-amazon.com/images/I/612nFBQjpzL._AC_SL1500_.jpg",
+        "source_url": "https://m.media-amazon.com/images/I/612nFBQjpzL._AC_SL1500_.jpg",
+        "captured_at": "2026-12-10T13:11:05+00:00",
+        "format": "jpg",
+        "origin": "downloaded_unknown"
+      }
+    ]
+  },
+  "attributes": {
+    "electrical": {
+      "has_battery": true,
+      "battery": {
+        "chemistry": "li_ion",
+        "configuration": "contained_in_equipment"
+      },
+      "wireless": [
+        "bluetooth"
+      ]
+    },
+    "intended_use": {
+      "target_audience": "adult",
+      "is_children_product": false
+    },
+    "hazard_flags": [
+      "battery",
+      "radio"
+    ]
+  },
+  "provenance": {
+    "dataset_tier": "hybrid",
+    "dataset_id": "seller-real-v2-2026-12-10",
+    "source_system": "link_parse",
+    "ingested_at": "2026-12-10T13:11:05+00:00",
+    "original_language": "en-US",
+    "field_provenance": {
+      "listing_content.title": {
+        "source": "link_parse",
+        "source_url": "https://www.amazon.com/dp/B0BTYCRJSS",
+        "captured_at": "2026-12-10T13:11:05+00:00",
+        "method": "page_parse",
+        "confidence": 1.0,
+        "synthetic": false
+      },
+      "listing_content.bullets": {
+        "source": "link_parse",
+        "source_url": "https://www.amazon.com/dp/B0BTYCRJSS",
+        "captured_at": "2026-12-10T13:11:05+00:00",
+        "method": "page_parse",
+        "confidence": 0.8,
+        "synthetic": false
+      },
+      "listing_content.description": {
+        "source": "link_parse",
+        "source_url": "https://www.amazon.com/dp/B0BTYCRJSS",
+        "captured_at": "2026-12-10T13:11:05+00:00",
+        "method": "page_parse",
+        "confidence": 0.8,
+        "synthetic": false
+      },
+      "listing_content.pricing.list_price": {
+        "source": "link_parse",
+        "source_url": "https://www.amazon.com/dp/B0BTYCRJSS",
+        "captured_at": "2026-12-10T13:11:05+00:00",
+        "method": "page_parse",
+        "confidence": 0.8,
+        "synthetic": false
+      },
+      "brand.name": {
+        "source": "link_parse",
+        "source_url": "https://www.amazon.com/dp/B0BTYCRJSS",
+        "captured_at": "2026-12-10T13:11:05+00:00",
+        "method": "page_parse",
+        "confidence": 1.0,
+        "synthetic": false
+      },
+      "identity.model_number": {
+        "source": "link_parse",
+        "source_url": "https://www.amazon.com/dp/B0BTYCRJSS",
+        "captured_at": "2026-12-10T13:11:05+00:00",
+        "method": "page_parse",
+        "confidence": 0.8,
+        "synthetic": false
+      },
+      "target.category_path": {
+        "source": "link_parse",
+        "source_url": "https://www.amazon.com/dp/B0BTYCRJSS",
+        "captured_at": "2026-12-10T13:11:05+00:00",
+        "method": "page_parse",
+        "confidence": 0.8,
+        "synthetic": false
+      },
+      "media.assets": {
+        "source": "link_parse",
+        "source_url": "https://www.amazon.com/dp/B0BTYCRJSS",
+        "captured_at": "2026-12-10T13:11:05+00:00",
+        "method": "page_parse",
+        "confidence": 0.8,
+        "synthetic": false
+      },
+      "attributes.electrical": {
+        "source": "synthetic",
+        "method": "fixture",
+        "confidence": 0.0,
+        "synthetic": true
+      },
+      "attributes.hazard_flags": {
+        "source": "synthetic",
+        "method": "fixture",
+        "confidence": 0.0,
+        "synthetic": true
+      },
+      "identity.gtin": {
+        "source": "synthetic",
+        "method": "fixture",
+        "confidence": 0.0,
+        "synthetic": true
+      },
+      "attributes.intended_use": {
+        "source": "synthetic",
+        "method": "fixture",
+        "confidence": 0.0,
+        "synthetic": true
+      },
+      "certifications": {
+        "source": "synthetic",
+        "method": "fixture",
+        "confidence": 0.0,
+        "synthetic": true
+      },
+      "documents": {
+        "source": "synthetic",
+        "method": "fixture",
+        "confidence": 0.0,
+        "synthetic": true
+      },
+      "access": {
+        "source": "synthetic",
+        "method": "fixture",
+        "confidence": 0.0,
+        "synthetic": true
+      }
+    },
+    "real_fields": [
+      "listing_content.title",
+      "listing_content.bullets",
+      "listing_content.description",
+      "listing_content.pricing.list_price",
+      "brand.name",
+      "identity.model_number",
+      "target.category_path",
+      "media.assets",
+      "attributes.electrical",
+      "attributes.hazard_flags"
+    ],
+    "synthetic_fields": [
+      "access",
+      "attributes.electrical",
+      "attributes.hazard_flags",
+      "attributes.intended_use",
+      "certifications",
+      "documents",
+      "identity.gtin"
+    ],
+    "missing_fields": [
+      "identity.variation",
+      "attributes.item_dimensions",
+      "attributes.item_weight",
+      "packaging_labels",
+      "trade",
+      "rights",
+      "sourcing"
+    ],
+    "completeness": 0.588,
+    "notes": "Visible listing fields are link-parsed; battery, intended use, certifications and access are synthetic test values."
+  },
+  "extensions": {
+    "source_url": "https://www.amazon.com/dp/B0BTYCRJSS",
+    "parser_manifest": null,
+    "warnings": []
+  },
+  "certifications": [
+    {
+      "type": "FCC_SDoC",
+      "number": "SYNTHETIC-001",
+      "scope_models": [
+        "A3949"
+      ],
+      "seller_claims_covers_sku": false,
+      "verification_status": "claimed",
+      "doc_id": "synth-doc-001"
+    }
+  ],
+  "documents": [
+    {
+      "doc_id": "synth-fcc_id-fcc_id",
+      "type": "fcc_id",
+      "title": "[SYNTHETIC] FCC Certification (FCC ID)",
+      "issuer": "SYNTHETIC TEST ISSUER (NOT A REAL ISSUER)",
+      "issuer_role": "accredited_lab",
+      "issuer_country": "CN",
+      "issue_date": "2026-11-10",
+      "expiry_date": "2027-12-10",
+      "applies_to_models": [
+        "A3949"
+      ],
+      "site": "US",
+      "text": "SYNTHETIC TEST FIXTURE — NOT A REAL CERTIFICATE — NOT VALID FOR PLATFORM SUBMISSION\n\n[SYNTHETIC] FCC Certification (FCC ID)\nDocument ID: SYNTH-FCC_ID\nProduct: Soundcore by Anker P20i True Wireless Earbuds, with Big Bass, 30H Playtime | Bluetooth 5.3, Water-Resistant, 2 Mics for AI Clear Calls, 22 Preset EQs, Customization via App\nBrand: Soundcore\nModel: A3949\nFCC ID: SYNTH-000000\nGrantee: SYNTHETIC GRANTEE\nProduct: Soundcore by Anker P20i True Wireless Earbuds, with Big Bass, 30H Playtime | Bluetooth 5.3, Water-Resistant, 2 Mics for AI Clear Calls, 22 Preset EQs, Customization via App; SKU: AMZ-B0BTYCRJSS-H01; Model: A3949\nTesting laboratory: SYNTHETIC TEST LAB (NOT A REAL LAB)\nTCB: SYNTHETIC TCB\nIssue date: 2026-11-10\nExpiry date: 2027-12-10\n\nSections intentionally omitted for a negative fixture.",
+      "synthetic": true,
+      "metadata": {
+        "fcc_id": "FCC ID: SYNTH-000000",
+        "grantee": "Grantee: SYNTHETIC GRANTEE",
+        "product_identification": "Product: Soundcore by Anker P20i True Wireless Earbuds, with Big Bass, 30H Playtime | Bluetooth 5.3, Water-Resistant, 2 Mics for AI Clear Calls, 22 Preset EQs, Customization via App; SKU: AMZ-B0BTYCRJSS-H01; Model: A3949",
+        "test_lab": "Testing laboratory: SYNTHETIC TEST LAB (NOT A REAL LAB)",
+        "tcb": "TCB: SYNTHETIC TCB"
+      },
+      "verification": {
+        "requirement_id": "FCC_ID",
+        "document_id": "synth-fcc_id-fcc_id",
+        "status": "verified",
+        "checks": [
+          {
+            "id": "type",
+            "label": "文件类型",
+            "status": "pass",
+            "detail": "fcc_id in ['fcc_id', 'test_report']"
+          },
+          {
+            "id": "required_fields",
+            "label": "必填要素",
+            "status": "pass",
+            "detail": "齐全"
+          },
+          {
+            "id": "issuer",
+            "label": "出具方资格",
+            "status": "pass",
+            "detail": "role=accredited_lab; country=CN; required=accredited_lab_and_tcb"
+          },
+          {
+            "id": "validity",
+            "label": "有效期/版本",
+            "status": "pass",
+            "detail": "issue=2026-11-10; expiry=2027-12-10"
+          },
+          {
+            "id": "scope",
+            "label": "型号/站点覆盖",
+            "status": "pass",
+            "detail": "models=['A3949']; document_site=US; sku_model=A3949; sku_site=US"
+          },
+          {
+            "id": "required_sections",
+            "label": "必需章节",
+            "status": "pass",
+            "detail": "不适用"
+          },
+          {
+            "id": "content",
+            "label": "与 listing 一致",
+            "status": "pass",
+            "detail": "model_in_text=True; brand_in_text=True"
+          }
+        ],
+        "verified_at": null,
+        "verified_by": null,
+        "scope": "formal",
+        "notes": [
+          "形式核验，不证明签发机构资质、文件真伪或法律合规。",
+          "Draft discussion; FCC lab-recognition rules have future effective dates and are under review."
+        ]
+      }
+    },
+    {
+      "doc_id": "synth-un383-un38_3",
+      "type": "un383",
+      "title": "[SYNTHETIC] UN38.3 Test Summary and Report",
+      "issuer": "SYNTHETIC TEST ISSUER (NOT A REAL ISSUER)",
+      "issuer_role": "manufacturer",
+      "issuer_country": "CN",
+      "issue_date": "2026-11-10",
+      "expiry_date": "2027-12-10",
+      "applies_to_models": [
+        "A3949"
+      ],
+      "site": "US",
+      "text": "SYNTHETIC TEST FIXTURE — NOT A REAL CERTIFICATE — NOT VALID FOR PLATFORM SUBMISSION\n\n[SYNTHETIC] UN38.3 Test Summary and Report\nDocument ID: SYNTH-UN38_3\nProduct: Soundcore by Anker P20i True Wireless Earbuds, with Big Bass, 30H Playtime | Bluetooth 5.3, Water-Resistant, 2 Mics for AI Clear Calls, 22 Preset EQs, Customization via App\nBrand: Soundcore\nModel: A3949\nBattery model: A3949-BAT\nTest summary: T1-T8 synthetic summary\nT1 T2 T3 T4 T5 T6 T7 T8\nTesting laboratory: SYNTHETIC TEST LAB (NOT A REAL LAB)\nIssue date: 2026-11-10\nExpiry date: 2027-12-10\n\nt1\nt2\nt3\nt4\nt5\nt6\nt7\nt8",
+      "synthetic": true,
+      "metadata": {
+        "battery_model": "Battery model: A3949-BAT",
+        "test_summary": "Test summary: T1-T8 synthetic summary",
+        "t1_t8": "T1 T2 T3 T4 T5 T6 T7 T8",
+        "test_lab": "Testing laboratory: SYNTHETIC TEST LAB (NOT A REAL LAB)"
+      },
+      "verification": {
+        "requirement_id": "UN38_3",
+        "document_id": "synth-un383-un38_3",
+        "status": "verified",
+        "checks": [
+          {
+            "id": "type",
+            "label": "文件类型",
+            "status": "pass",
+            "detail": "un383 in ['un383', 'test_report']"
+          },
+          {
+            "id": "required_fields",
+            "label": "必填要素",
+            "status": "pass",
+            "detail": "齐全"
+          },
+          {
+            "id": "issuer",
+            "label": "出具方资格",
+            "status": "pass",
+            "detail": "role=manufacturer; country=CN; required=battery_manufacturer_or_distributor"
+          },
+          {
+            "id": "validity",
+            "label": "有效期/版本",
+            "status": "pass",
+            "detail": "issue=2026-11-10; expiry=2027-12-10"
+          },
+          {
+            "id": "scope",
+            "label": "型号/站点覆盖",
+            "status": "pass",
+            "detail": "models=['A3949']; document_site=US; sku_model=A3949; sku_site=US"
+          },
+          {
+            "id": "required_sections",
+            "label": "必需章节",
+            "status": "pass",
+            "detail": "齐全"
+          },
+          {
+            "id": "content",
+            "label": "与 listing 一致",
+            "status": "pass",
+            "detail": "model_in_text=True; brand_in_text=True"
+          }
+        ],
+        "verified_at": null,
+        "verified_by": null,
+        "scope": "formal",
+        "notes": [
+          "形式核验，不证明签发机构资质、文件真伪或法律合规。",
+          "Draft discussion; PHMSA/UN requirements and Amazon upload rules require current review."
+        ]
+      }
+    },
+    {
+      "doc_id": "synth-authorization_letter-brand_authorization",
+      "type": "authorization_letter",
+      "title": "[SYNTHETIC] Brand / Asset Authorization Letter",
+      "issuer": "SYNTHETIC TEST ISSUER (NOT A REAL ISSUER)",
+      "issuer_role": "rights_owner",
+      "issuer_country": "CN",
+      "issue_date": "2026-11-10",
+      "expiry_date": "2027-12-10",
+      "applies_to_models": [
+        "A3949"
+      ],
+      "site": "US",
+      "text": "SYNTHETIC TEST FIXTURE — NOT A REAL CERTIFICATE — NOT VALID FOR PLATFORM SUBMISSION\n\n[SYNTHETIC] Brand / Asset Authorization Letter\nDocument ID: SYNTH-BRAND_AUTHORIZATION\nProduct: Soundcore by Anker P20i True Wireless Earbuds, with Big Bass, 30H Playtime | Bluetooth 5.3, Water-Resistant, 2 Mics for AI Clear Calls, 22 Preset EQs, Customization via App\nBrand: Soundcore\nModel: A3949\nRights owner: SYNTHETIC RIGHTS OWNER\nLicensee: Soundcore\nAsset scope: listing images and copy\nTerritory: US\nValid until: 2027-12-10\nIssue date: 2026-11-10\nExpiry date: 2027-12-10\n\nSections intentionally omitted for a negative fixture.",
+      "synthetic": true,
+      "metadata": {
+        "rights_owner": "Rights owner: SYNTHETIC RIGHTS OWNER",
+        "licensee": "Licensee: Soundcore",
+        "asset_scope": "Asset scope: listing images and copy",
+        "territory": "Territory: US",
+        "validity": "Valid until: 2027-12-10"
+      },
+      "verification": {
+        "requirement_id": "BRAND_AUTHORIZATION",
+        "document_id": "synth-authorization_letter-brand_authorization",
+        "status": "verified",
+        "checks": [
+          {
+            "id": "type",
+            "label": "文件类型",
+            "status": "pass",
+            "detail": "authorization_letter in ['authorization_letter']"
+          },
+          {
+            "id": "required_fields",
+            "label": "必填要素",
+            "status": "pass",
+            "detail": "齐全"
+          },
+          {
+            "id": "issuer",
+            "label": "出具方资格",
+            "status": "pass",
+            "detail": "role=rights_owner; country=CN; required=rights_owner"
+          },
+          {
+            "id": "validity",
+            "label": "有效期/版本",
+            "status": "pass",
+            "detail": "issue=2026-11-10; expiry=2027-12-10"
+          },
+          {
+            "id": "scope",
+            "label": "型号/站点覆盖",
+            "status": "pass",
+            "detail": "models=['A3949']; document_site=US; sku_model=A3949; sku_site=US"
+          },
+          {
+            "id": "required_sections",
+            "label": "必需章节",
+            "status": "pass",
+            "detail": "不适用"
+          },
+          {
+            "id": "content",
+            "label": "与 listing 一致",
+            "status": "pass",
+            "detail": "model_in_text=True; brand_in_text=True"
+          }
+        ],
+        "verified_at": null,
+        "verified_by": null,
+        "scope": "formal",
+        "notes": [
+          "形式核验，不证明签发机构资质、文件真伪或法律合规。",
+          "Supplier-authored authorization is commonly rejected; confirm with the platform."
+        ]
+      }
+    }
+  ],
+  "access": {
+    "category_approval": "unknown",
+    "brand_approval": "unknown",
+    "gtin_exemption": "unknown"
+  }
+}
